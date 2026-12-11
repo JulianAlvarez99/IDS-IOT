@@ -1,0 +1,285 @@
+{
+  "generado_por": "notebooks/Etapa_2/E2_01_analisis_estadistico.ipynb",
+  "commit": "6829e3c",
+  "fecha": "2026-11-16T18:35:25",
+  "semilla": 42,
+  "dataset": {
+    "archivo": "data/cic_iot2023_completo.feather",
+    "filas": 46686579,
+    "features": 46,
+    "clases": 34,
+    "limite_filas": null
+  },
+  "parametros": {
+    "umbral_dominante": 0.94,
+    "umbral_separacion": 0.1,
+    "iqr_factor": 3.0,
+    "umbral_correlacion": 0.9,
+    "niveles_por_iqr": 100,
+    "n_muestra_corr": 500000,
+    "n_por_clase_vis": 5000
+  },
+  "columnas_a_descartar": {
+    "telnet": "cuasi-constante sin señal: valor 0 en el 100.00 % de las filas; separa benigno/ataque solo 0.0 pp",
+    "smtp": "cuasi-constante sin señal: valor 0 en el 100.00 % de las filas; separa benigno/ataque solo 0.0 pp",
+    "irc": "cuasi-constante sin señal: valor 0 en el 100.00 % de las filas; separa benigno/ataque solo 0.0 pp",
+    "cwr_flag_number": "cuasi-constante sin señal: valor 0 en el 100.00 % de las filas; separa benigno/ataque solo 0.0 pp",
+    "ece_flag_number": "cuasi-constante sin señal: valor 0 en el 100.00 % de las filas; separa benigno/ataque solo 0.0 pp",
+    "dhcp": "cuasi-constante sin señal: valor 0 en el 100.00 % de las filas; separa benigno/ataque solo 0.0 pp",
+    "ssh": "cuasi-constante sin señal: valor 0 en el 100.00 % de las filas; separa benigno/ataque solo 0.0 pp",
+    "drate": "cuasi-constante sin señal: valor 0 en el 99.99 % de las filas; separa benigno/ataque solo 0.0 pp",
+    "arp": "cuasi-constante sin señal: valor 0 en el 99.99 % de las filas; separa benigno/ataque solo 0.0 pp",
+    "ipv": "cuasi-constante sin señal: valor 1 en el 99.99 % de las filas; separa benigno/ataque solo 0.1 pp",
+    "llc": "idéntica a 'ipv' en todas las filas",
+    "dns": "cuasi-constante sin señal: valor 0 en el 99.99 % de las filas; separa benigno/ataque solo 0.2 pp",
+    "http": "cuasi-constante sin señal: valor 0 en el 95.18 % de las filas; separa benigno/ataque solo 1.0 pp",
+    "srate": "idéntica a 'rate' en todas las filas"
+  },
+  "cuasi_constantes_conservadas": {
+    "number": "valor 9.5 en el 95.73 % de las filas, pero el valor no dominante aparece en el 100.0 % del benigno frente al 2.0 % del ataque",
+    "weight": "valor 141.55 en el 95.73 % de las filas, pero el valor no dominante aparece en el 100.0 % del benigno frente al 2.0 % del ataque",
+    "https": "valor 0 en el 94.49 % de las filas, pero el valor no dominante aparece en el 70.8 % del benigno frente al 3.9 % del ataque"
+  },
+  "features_conservadas": [
+    "flow_duration",
+    "header_length",
+    "protocol_type",
+    "duration",
+    "rate",
+    "fin_flag_number",
+    "syn_flag_number",
+    "rst_flag_number",
+    "psh_flag_number",
+    "ack_flag_number",
+    "ack_count",
+    "syn_count",
+    "fin_count",
+    "urg_count",
+    "rst_count",
+    "https",
+    "tcp",
+    "udp",
+    "icmp",
+    "tot_sum",
+    "min",
+    "max",
+    "avg",
+    "std",
+    "tot_size",
+    "iat",
+    "number",
+    "magnitue",
+    "radius",
+    "covariance",
+    "variance",
+    "weight"
+  ],
+  "columnas_identicas": [
+    [
+      "rate",
+      "srate"
+    ],
+    [
+      "ipv",
+      "llc"
+    ]
+  ],
+  "grupos_redundantes_spearman": [
+    [
+      "tot_sum",
+      "min",
+      "max",
+      "avg",
+      "tot_size",
+      "magnitue"
+    ],
+    [
+      "std",
+      "radius",
+      "covariance",
+      "variance"
+    ],
+    [
+      "fin_flag_number",
+      "rst_flag_number"
+    ],
+    [
+      "number",
+      "weight"
+    ]
+  ],
+  "valores_no_finitos": {
+    "nan": 0,
+    "inf": 0,
+    "tratamiento": "Ninguno necesario. Se recomienda replace(±inf→NaN) + dropna como salvaguarda para datos nuevos."
+  },
+  "duplicados": {
+    "filas_duplicadas_exactas": 34,
+    "pct_duplicadas_exactas": 0.0001,
+    "filas_con_etiqueta_contradictoria": 0,
+    "grupos_con_etiqueta_contradictoria": 0,
+    "decision": "Sin acción: cantidad despreciable y sin etiquetas contradictorias."
+  },
+  "outliers": {
+    "politica": "conservar",
+    "metodo": "IQR×3 sobre log1p(x); sobre x>0 si ≥50 % de ceros; no aplica a proporciones",
+    "pct_por_feature": {
+      "flow_duration": 0.5079,
+      "header_length": 8.2484,
+      "rate": 0.0003,
+      "ack_count": 0.0,
+      "syn_count": 0.0049,
+      "fin_count": 0.0012,
+      "urg_count": 3.1238,
+      "rst_count": 3.7747,
+      "tot_sum": 14.5096,
+      "min": 11.2304,
+      "max": 17.1408,
+      "avg": 14.5223,
+      "std": 0.0,
+      "tot_size": 14.5331,
+      "iat": 4.3948,
+      "magnitue": 14.369,
+      "radius": 0.0,
+      "covariance": 0.0
+    },
+    "recomendacion_preprocesamiento": "D · log1p + recorte p0.1–p99.9 · robusta (parámetros ajustados solo sobre entrenamiento)"
+  },
+  "punto_fijo": {
+    "criterio_resolucion": "≥ 100 pasos dentro del IQR de cada feature",
+    "transformaciones": {
+      "A": "Sin transformar",
+      "B": "Recorte p99.9",
+      "C": "log1p",
+      "D": "log1p + recorte p0.1–p99.9",
+      "E": "Yeo-Johnson + recorte p0.1–p99.9"
+    },
+    "normalizaciones": {
+      "estándar": "z = (t − μ) / σ",
+      "robusta": "z = (t − mediana) / IQR"
+    },
+    "lambda_yeo_johnson": {
+      "flow_duration": -2.6694,
+      "header_length": -0.0814,
+      "protocol_type": 0.0079,
+      "duration": -5.7938,
+      "rate": -0.1925,
+      "ack_count": -15.4679,
+      "syn_count": -4.4279,
+      "fin_count": -13.9965,
+      "urg_count": -3.7889,
+      "rst_count": -2.3344,
+      "tot_sum": -1.9038,
+      "min": -2.2698,
+      "max": -1.7384,
+      "avg": -1.9965,
+      "std": -1.2204,
+      "tot_size": -1.9969,
+      "iat": 0.9621,
+      "number": 1.2811,
+      "magnitue": -4.2775,
+      "radius": -1.0999,
+      "covariance": -0.5256,
+      "variance": -9.9222,
+      "weight": 1.256
+    },
+    "formato_global": {
+      "A_estándar": {
+        "I": 12,
+        "F": 18,
+        "W": 30,
+        "feature_mas_cara": "flow_duration",
+        "formato_sin_ella": "ap_fixed<29,11>"
+      },
+      "B_estándar": {
+        "I": 6,
+        "F": 18,
+        "W": 24,
+        "feature_mas_cara": "header_length",
+        "formato_sin_ella": "ap_fixed<23,6>"
+      },
+      "C_estándar": {
+        "I": 7,
+        "F": 17,
+        "W": 24,
+        "feature_mas_cara": "iat",
+        "formato_sin_ella": "ap_fixed<18,7>"
+      },
+      "D_estándar": {
+        "I": 5,
+        "F": 17,
+        "W": 22,
+        "feature_mas_cara": "iat",
+        "formato_sin_ella": "ap_fixed<16,5>"
+      },
+      "E_estándar": {
+        "I": 5,
+        "F": 13,
+        "W": 18,
+        "feature_mas_cara": "iat",
+        "formato_sin_ella": "ap_fixed<16,5>"
+      },
+      "A_robusta": {
+        "I": 19,
+        "F": 7,
+        "W": 26,
+        "feature_mas_cara": "flow_duration",
+        "formato_sin_ella": "ap_fixed<25,18>"
+      },
+      "B_robusta": {
+        "I": 16,
+        "F": 7,
+        "W": 23,
+        "feature_mas_cara": "ninguna",
+        "formato_sin_ella": "ap_fixed<23,16>"
+      },
+      "C_robusta": {
+        "I": 14,
+        "F": 7,
+        "W": 21,
+        "feature_mas_cara": "iat",
+        "formato_sin_ella": "ap_fixed<15,8>"
+      },
+      "D_robusta": {
+        "I": 14,
+        "F": 7,
+        "W": 21,
+        "feature_mas_cara": "iat",
+        "formato_sin_ella": "ap_fixed<14,7>"
+      },
+      "E_robusta": {
+        "I": 10,
+        "F": 7,
+        "W": 17,
+        "feature_mas_cara": "iat",
+        "formato_sin_ella": "ap_fixed<14,7>"
+      }
+    },
+    "caben_en_ap_fixed_16_6": [],
+    "opcion_recomendada": "D_robusta",
+    "opcion_recomendada_sin_la_mas_cara": {
+      "opcion": "D_robusta",
+      "feature_aparte": "iat",
+      "formato": "ap_fixed<14,7>"
+    },
+    "mixta_sin_log": {
+      "features_sin_transformar": [
+        "iat",
+        "number",
+        "weight"
+      ],
+      "transformacion_resto": "D",
+      "formato": {
+        "estándar": "ap_fixed<18,5>",
+        "robusta": "ap_fixed<17,10>"
+      }
+    },
+    "tolerancia_cola": 0.05
+  },
+  "desbalance": {
+    "ir_34_clases": 5751.2,
+    "ir_familias": 2601.39,
+    "ir_binario": 41.51,
+    "recomendacion": "Submuestreo del ataque estratificado por clase; conjunto de evaluación final con distribución natural."
+  }
+}

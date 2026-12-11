@@ -87,7 +87,9 @@ set cflags "-std=c++14 -I${src_dir} -I${firmware} -DWEIGHTS_DIR=${wdir}"
 `\\` produce una barra invertida literal y `\"` una comilla literal, de modo que
 el valor final que recibe el compilador es `\"/ruta/weights\"`.
 
-**Esto funciona desde un script Tcl, pero no desde la GUI** — ver el fallo 2.
+**Esto funciona desde un script Tcl, pero no desde la GUI** — ver el fallo 2. Por
+eso `build_ip.tcl` ya no pasa ningún `-D`: usa la corrección del fallo 2, igual que
+la GUI.
 
 ---
 
@@ -150,17 +152,21 @@ relativa:
 ```
 
 Relativa no sirve: el ejecutable de simulación se lanza desde
-`ids_axi_prj/solution1/csim/build`, cuatro niveles por debajo de la raíz del
+`ids_axi_prj_<modelo>/solution1/csim/build`, cuatro niveles por debajo de la raíz del
 proyecto, donde no existe ninguna carpeta `weights`.
 
 ### Corrección
 
 En lugar de pelear con el escapado, se reescribe el valor por defecto de la
-propia cabecera. Así la GUI no necesita ninguna opción `-D`.
+propia cabecera. Así la GUI no necesita ninguna opción `-D`. Para un modelo
+`<modelo>` de E5_01 (`A_estandar`, `A_robusta`, `D_estandar` o `D_robusta`):
 
 ```bash
-sed -i 's|#define WEIGHTS_DIR "weights"|#define WEIGHTS_DIR "/mnt/Datos/Julian_Alvarez-TFG/IDS-IOT/vitis/hls4ml/pynq_modelo_estudiante_destilado_qat_prj/firmware/weights"|' /mnt/Datos/Julian_Alvarez-TFG/IDS-IOT/vitis/hls4ml/pynq_modelo_estudiante_destilado_qat_prj/firmware/nnet_utils/nnet_helpers.h
+sed -i 's|#define WEIGHTS_DIR "weights"|#define WEIGHTS_DIR "/mnt/Datos/Julian_Alvarez-TFG/IDS-IOT/vitis/hls4ml/<modelo>_prj/firmware/weights"|' /mnt/Datos/Julian_Alvarez-TFG/IDS-IOT/vitis/hls4ml/<modelo>_prj/firmware/nnet_utils/nnet_helpers.h
 ```
+
+E5_01 ya lo hace al escribir cada proyecto (ver *Automatización*); la orden queda
+como referencia de qué cambia.
 
 Desglose de la orden:
 
@@ -185,7 +191,7 @@ nada que la GUI pueda estropear. Se aplican a los tres archivos
 (`ids_axi.cpp`, `myproject.cpp` y el banco de pruebas):
 
 ```
--std=c++14 -I/mnt/Datos/Julian_Alvarez-TFG/IDS-IOT/vitis/hls4ml/pynq_modelo_estudiante_destilado_qat_prj/firmware
+-std=c++14 -I/mnt/Datos/Julian_Alvarez-TFG/IDS-IOT/vitis/ids_axi/src -I/mnt/Datos/Julian_Alvarez-TFG/IDS-IOT/vitis/hls4ml/<modelo>_prj/firmware
 ```
 
 Las rutas de `-I` deben ser **absolutas**: la GUI resuelve las relativas contra
@@ -194,9 +200,10 @@ Las rutas de `-I` deben ser **absolutas**: la GUI resuelve las relativas contra
 ### Automatización
 
 hls4ml vuelve a copiar el árbol `nnet_utils/` en cada regeneración, así que la
-corrección manual se perdería. `scripts/regenerate_firmware.py` la aplica ahora
-de forma automática mediante la función `patch_weights_dir()`, invocada
-inmediatamente después de `hls_model.write()`.
+corrección manual se perdería. `notebooks/Etapa_5/E5_01_sintesis_hls4ml.ipynb` la
+aplica a cada uno de los cuatro proyectos justo después de escribirlos, con la ruta
+de la máquina donde corre. `vitis/ids_axi/scripts/build_ip.tcl` comprueba antes de
+empezar que esa ruta existe y tiene los pesos.
 
 ### Verificación
 
@@ -382,23 +389,18 @@ La sustitución de `ld` es permanente por sí misma y no requiere nada más.
 |---|---|---|
 | Escapado de comillas en `build_ip.tcl` | Verificado | El script llega a `csim_design` |
 | `WEIGHTS_DIR` en `nnet_helpers.h` | Verificado | Ambos `.cpp` compilan sin errores |
-| Automatización en `regenerate_firmware.py` | Verificado | Probado sobre copia, idempotente |
+| Automatización en E5_01 | Verificado | E5_01 corre la simulación C de los cuatro firmware con sus pesos |
 | `export LIBRARY_PATH` | Verificado | Desaparecen los errores de `crt1.o` y `-lpthread` |
 | Sustitución de `ld` por el del sistema | Verificado | Desaparece `.relr.dyn`; el enlazado se completa |
 
 ### Qué queda por hacer
 
-1. Confirmar el resultado del banco de pruebas: se espera
-   `PASS - all structural checks succeeded`.
-2. Ejecutar la síntesis C (no depende de ninguna de estas correcciones, porque
-   no enlaza ningún ejecutable) y revisar la tabla de interfaces y el *timing*.
-3. Ejecutar la co-simulación, que sí necesita el enlazador corregido y es la
-   fase que confirmaría la exactitud numérica del modelo en RTL.
-
-> La simulación C solo comprueba la estructura de la interfaz AXI: un resultado
-> por paquete, `TLAST` únicamente en la última palabra, `led_o` coherente con la
-> reducción OR del lote y el caso `n_packets == 0`. **No verifica la exactitud
-> de la red.** Eso corresponde a la co-simulación.
+Construir y cosimular los cuatro IP de `ids_axi`
+([`ip_core_vitis_y_overlay_pynq.md`](ip_core_vitis_y_overlay_pynq.md), §4). El banco de
+pruebas compara cada modelo con QKeras en las 1.000 filas de `tb_data` y termina con
+`PASA - 1000 filas, ...`. La síntesis C no depende de ninguna de estas correcciones,
+porque no enlaza ningún ejecutable; la cosimulación sí necesita el enlazador
+corregido.
 
 ---
 
@@ -412,9 +414,8 @@ ls -l /usr/lib/x86_64-linux-gnu/libpthread.*
 cat /usr/lib/x86_64-linux-gnu/libm.so
 /usr/bin/ld --version | head -1
 
-# Fallo 2 — ruta de pesos absoluta en la cabecera
-sed -i 's|#define WEIGHTS_DIR "weights"|#define WEIGHTS_DIR "/mnt/Datos/Julian_Alvarez-TFG/IDS-IOT/vitis/hls4ml/pynq_modelo_estudiante_destilado_qat_prj/firmware/weights"|' \
-    /mnt/Datos/Julian_Alvarez-TFG/IDS-IOT/vitis/hls4ml/pynq_modelo_estudiante_destilado_qat_prj/firmware/nnet_utils/nnet_helpers.h
+# Fallo 2 — ruta de pesos absoluta en la cabecera (E5_01 ya lo hace; comprobación)
+grep -H "define WEIGHTS_DIR" /mnt/Datos/Julian_Alvarez-TFG/IDS-IOT/vitis/hls4ml/*_prj/firmware/nnet_utils/nnet_helpers.h
 
 # Fallo 3 — rutas de búsqueda del enlazador
 export LIBRARY_PATH=/usr/lib/x86_64-linux-gnu:/lib/x86_64-linux-gnu

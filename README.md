@@ -14,7 +14,7 @@
 
 The proliferation of Internet of Things (IoT) edge devices introduces critical cybersecurity vulnerabilities due to strict constraints on computational power, memory bandwidth, and real-time processing latency. Traditional signature-based or compute-heavy Deep Learning Intrusion Detection Systems (IDS) are ill-suited for on-device deployment in high-throughput IoT networks.
 
-This repository presents an **end-to-end, hardware-accelerated, passive Intrusion Detection System (IDS)** specifically designed for resource-constrained edge architectures. Operating over the comprehensive **CIC-IoT-2023** benchmark dataset (~22 million network flows), the system implements a complete research and engineering pipeline:
+This repository presents an **end-to-end, hardware-accelerated, passive Intrusion Detection System (IDS)** specifically designed for resource-constrained edge architectures. Operating over the comprehensive **CIC-IoT-2023** benchmark dataset (46.7 million rows, 34 classes), the system implements a complete research and engineering pipeline:
 
 1. **Statistical Characterization & Explainable AI (XAI)**: High-dimensional flow profiling and SHAP/XGBoost feature attribution for optimal feature reduction.
 2. **Constrained Neural Architecture Search (NAS)**: Deep Neural Network (DNN/MLP) design optimized under strict parameter budgets and trained using **Binary Focal Loss** to counter extreme class imbalances.
@@ -28,39 +28,37 @@ This repository presents an **end-to-end, hardware-accelerated, passive Intrusio
 ```mermaid
 flowchart TD
     subgraph DataPrep ["Stage 2: Statistical Profiling & Feature Selection"]
-        D1[CIC-IoT-2023 Dataset<br/>~22M Network Flows] --> D2[E2_01_analisis_estadistico.ipynb<br/>EDA, Outliers & Class Distribution]
+        D1[CIC-IoT-2023 Dataset<br/>46.7M rows, 34 classes] --> D2[E2_01_analisis_estadistico.ipynb<br/>EDA, Outliers & Class Distribution]
         D2 --> D3[E2_02_feature_importance_binario.ipynb<br/>XGBoost & SHAP Attribution]
-        D2 --> D4[E2_03_feature_importance_multiclase.ipynb<br/>Multiclass Attack Profiling]
         D3 --> FS[Optimal Feature Subset<br/>& Balanced Datasets]
     end
 
     subgraph DeepLearning ["Stage 3: Deep Learning & Architectural Optimization"]
-        FS --> M1[E3_04_NAS_binary_model.ipynb<br/>Neural Architecture Search]
-        M1 --> M2[E3_05_entrenamiento_binario.ipynb<br/>Baseline DNN Training]
-        M2 --> M3[E3_05b_entrenamiento_binario_mejorado.ipynb<br/>Enhanced Architecture & LR Schedules]
-        M3 --> M4[E3_05d_entrenamiento_binario_focal_loss.ipynb<br/>Focal Loss for Extreme Imbalance]
-        M4 --> M5[E3_05c_analisis_errores_holdout.ipynb<br/>Holdout Generalization & Error Analysis]
-        M4 --> M6[E3_06_simulador_tiempo_real.ipynb<br/>Throughput & Latency Simulation]
+        FS --> M1[E3_01_NAS_binario.ipynb<br/>Neural Architecture Search<br/>one per input preprocessing]
+        M1 --> M7[E3_02_entrenamiento_binario.ipynb<br/>Floating-point training per preprocessing<br/>loss & threshold on validation, test + holdout]
     end
 
     subgraph Compression ["Stage 4: Edge Model Compression (TinyML)"]
-        M4 --> C1[E4_07a_compresion_Pruning-QAT.ipynb<br/>Magnitude-based Pruning]
-        M4 --> C2[E4_07b_compresion_Destillation.ipynb<br/>Teacher-Student Knowledge Distillation]
-        M4 --> C3[E4_07c_compresion_PQAT.ipynb<br/>Joint Pruning + QKeras QAT]
-        C1 & C2 & C3 --> C4[E4_07d_eval_compressed_model.ipynb<br/>Comparative Benchmarking on Holdout]
+        M7 --> C1[E4_01_compresion_destilacion.ipynb<br/>Knowledge distillation + QKeras QAT + pruning<br/>one fixed-point model per preprocessing, test + holdout]
     end
 
-    subgraph HardwareHLS ["Stage 5: High-Level Synthesis & FPGA Deployment"]
-        C4 --> H1[E5_05a_HLS4ML.ipynb<br/>hls4ml Profile & C-Simulation]
-        H1 --> H2[Fixed-Point Optimization<br/>ap_fixed<16,6> / ap_fixed<8,2>]
-        H2 --> H3[Vivado HLS Synthesis<br/>AXI-Stream DMA Engine]
-        H3 --> H4[Xilinx PYNQ-Z2 Bitstream<br/>Hardware IP Core]
+    subgraph HardwareHLS ["Stage 5: High-Level Synthesis & FPGA Implementation"]
+        C1 --> H1[E5_01_sintesis_hls4ml.ipynb<br/>hls4ml firmware & C-Simulation<br/>one Vitis HLS project per model]
+        H1 --> H2[Vitis HLS: ids_axi IP per model<br/>AXI-Stream + AXI-Lite wrapper]
+        H2 --> H3[Vivado: PYNQ-Z2 overlay per model<br/>Zynq PS + AXI DMA + IP]
+        C1 --> H5[E5_02_inferencia_pc_holdout.ipynb<br/>Inference on the PC, time vs. FPGA]
+    end
+
+    subgraph Board ["Stage 6: Tests on the PYNQ-Z2 Board"]
+        H3 --> B1[E6_01_prueba_holdout_fpga.ipynb<br/>Holdout on the board<br/>per-packet path on the ARM in Python]
+        B1 --> B2[E6_02_preprocesamiento_c.ipynb<br/>Same measurement<br/>per-packet path on the ARM in C]
     end
 
     style DataPrep fill:#f8f9fa,stroke:#495057,stroke-width:1px
     style DeepLearning fill:#eef2ff,stroke:#4338ca,stroke-width:1px
     style Compression fill:#f0fdf4,stroke:#15803d,stroke-width:1px
     style HardwareHLS fill:#fff7ed,stroke:#c2410c,stroke-width:1px
+    style Board fill:#fdf2f8,stroke:#be185d,stroke-width:1px
 ```
 
 ---
@@ -70,28 +68,31 @@ flowchart TD
 ```
 IDS-IOT/
 ├── notebooks/                 # Jupyter notebooks, one folder per stage (E<N>_ prefix = stage)
-│   ├── Etapa_2/               # EDA & Feature Selection        (E2_01 … E2_03)
-│   ├── Etapa_3/               # Training & Evaluation          (E3_04 … E3_06)
-│   ├── Etapa_4/               # Model Compression              (E4_07a … E4_07d)
-│   ├── Etapa_5/               # High-Level Synthesis (hls4ml)  (E5_05a + plotting.py)
+│   ├── comun/                 # Shared code: paths, constants, seeds, preprocessing, metrics, error protocol, results table
+│   ├── Etapa_2/               # EDA & Feature Selection        (E2_01, E2_02)
+│   ├── Etapa_3/               # NAS, Training & Evaluation     (E3_01, E3_02)
+│   ├── Etapa_4/               # Model Compression              (E4_01)
+│   ├── Etapa_5/               # High-Level Synthesis (hls4ml)  (E5_01, E5_02)
 │   │   └── docs/              #   Stage-5 guides: Vitis IP + PYNQ overlay, Vitis on Debian 13
-│   └── Etapa_6/               # PYNQ-Z2 bring-up               (E6_08a)
+│   └── Etapa_6/               # Tests on the PYNQ-Z2 board     (E6_01, E6_02)
 │       └── docs/              #   Stage-6 guide: AND gate in the PL
-├── data/                      # Datasets (Feather): dataset_eda_temp, df_binary_balanced, test_real_traffic
-├── models/                    # Trained weights (.h5), scalers (.pkl), architectures (.json), xgboost/
+├── data/                      # Datasets (Feather): cic_iot2023_completo
+│   └── particiones/           #   E2_02 split: holdout, train, validacion, test (+ indices_filas.npz)
+├── models/                    # Trained models: xgboost/ (E2_02), nas/E3_01/, E3_02/, E4_01/
 ├── figuras/                   # All images & plots, by stage — README lists the notebook that made each one
 ├── vitis/                     # Vitis HLS 2022.2 implementations
-│   ├── hls4ml/                #   hls4ml firmware: pynq_modelo_estudiante_destilado_qat_prj
-│   └── ids_axi/               #   AXI wrapper IP: src/, scripts/, ids_axi_prj/, ip/
+│   ├── hls4ml/                #   hls4ml firmware, one project per model: <modelo>_prj (E5_01)
+│   └── ids_axi/               #   AXI wrapper IP: src/, scripts/, ids_axi_prj_<modelo>/, ip/<modelo>/
 ├── vivado/                    # Vivado 2022.2 implementations
 │   ├── and_gate_pynqz2/       #   AND-gate test design (src, constraints, Tcl, and_gate_prk/)
-│   └── ids_overlay/           #   IDS block design (constraints, build_overlay.tcl, project_ids/)
+│   └── ids_overlay/           #   IDS block design (constraints, rtl/ cycle counter, build_overlay.tcl, vivado_<modelo>/)
 ├── embebido/                  # Files deployed to the PYNQ-Z2 (.bit/.hwh, board drivers)
 │   ├── and_gate/
 │   └── ids_overlay/
-├── docs/                      # General project documentation (+ referencias/ manuals)
+├── docs/                      # Technical-debt audit (deuda_tecnica_notebooks.md) + referencias/ manuals
 ├── enviroments/               # Cross-Platform Conda Environments
-├── artifacts/                 # Serialized Artifacts & Encoders
+├── artifacts/                 # One folder per notebook (decisions, measurements) + cuadro_resultados.json
+├── historico/                 # Superseded notebooks, models, data, figures and hardware projects (see historico/README.md)
 └── README.md                  # Project Master Documentation
 ```
 
@@ -102,53 +103,63 @@ IDS-IOT/
 ### 1. `notebooks/Etapa_2/` — Statistical Characterization & Feature Selection
 | File | Scientific Objective & Methodology | Primary Outputs / Artifacts |
 |---|---|---|
-| [`E2_01_analisis_estadistico.ipynb`](notebooks/Etapa_2/E2_01_analisis_estadistico.ipynb) | Exploratory Data Analysis (EDA) of the raw CIC-IoT-2023 dataset. Evaluates 47+ features across ~22M flows, detecting nulls, infinite values, skewed distributions, and inter-feature Pearson correlations. | Distribution plots, percentile distributions, data sanitization specs. |
-| [`E2_02_feature_importance_binario.ipynb`](notebooks/Etapa_2/E2_02_feature_importance_binario.ipynb) | Tree-based feature importance ranking for binary classification (Benign vs. Attack). Trains an optimized XGBoost model and applies **SHAP (SHapley Additive exPlanations)** to isolate key hardware-friendly features. | `xgb_modelo_binario.json`, `SHAP_BarPlot_Binary.png`, `SHAP_Beeswarm_binary.png`. |
-| [`E2_03_feature_importance_multiclase.ipynb`](notebooks/Etapa_2/E2_03_feature_importance_multiclase.ipynb) | Multiclass feature ranking identifying discriminative features capable of differentiating specific attack taxonomies (DDoS, DoS, Recon, Web, BruteForce, Spoofing, Mirai). | Multiclass importance matrices and attack-specific feature signatures. |
+| [`E2_01_analisis_estadistico.ipynb`](notebooks/Etapa_2/E2_01_analisis_estadistico.ipynb) | Exploratory Data Analysis (EDA) of the full CIC-IoT-2023 dataset (46.7 M rows × 46 features + label, 34 classes). Consolidates the 169 CSV into one Feather file and analyses it column-block by column-block (fits in 16 GB RAM): data dictionary, class imbalance at 3 levels, non-finite values, duplicate rows, identical and quasi-constant columns, outliers (log-scale IQR + scatter plots), Spearman/Pearson redundancy, per-class distributions. | `data/cic_iot2023_completo.feather`, `artifacts/E2_01/decisiones_limpieza.json` (cleaning decisions read by E2_02), figures in `figuras/Etapa_2/`. |
+| [`E2_02_feature_importance_binario.ipynb`](notebooks/Etapa_2/E2_02_feature_importance_binario.ipynb) | Dataset partition and feature selection for binary classification (Benign vs. Attack). Sets aside a 10 % per-class holdout, then builds a balanced set: all benign rows plus the same number of attack rows, split evenly across the 33 attack classes. Splits it 70/15/15 by class and saves the four partitions. Trains an XGBoost proxy on the 32 features kept by E2_01, orders them by XGBoost **total gain** and explains them with exact **TreeSHAP** (200k rows). Measures the validation curve (F1, false-positive rate, mean per-family attack detection) as features are added in gain order, compares *k* = 3, 7, 10, 16 and 32 on test, and keeps the 16 features with the highest gain. | `data/particiones/{holdout,train,validacion,test}.feather`, `artifacts/E2_02/seleccion_features.json` (partitions, gain and SHAP ranking, test metrics per *k*, selected features), `models/xgboost/xgb_modelo_binario.json`, figures in `figuras/Etapa_2/`. |
 
 ### 2. `notebooks/Etapa_3/` — Deep Learning Modeling & Architectural Optimization
 | File | Scientific Objective & Methodology | Primary Outputs / Artifacts |
 |---|---|---|
-| [`E3_04_NAS_binary_model.ipynb`](notebooks/Etapa_3/E3_04_NAS_binary_model.ipynb) | Constrained Neural Architecture Search (NAS) evaluating layer depths, neuron widths, activation functions, and parameter count trade-offs suitable for FPGA BRAM/DSP limits. | `arquitectura_ganadora_binario.png`, optimal DNN baseline topology. |
-| [`E3_05_entrenamiento_binario.ipynb`](notebooks/Etapa_3/E3_05_entrenamiento_binario.ipynb) | Baseline training of the selected DNN model on balanced network traffic partitions (`df_binary_balanced.feather`). | Initial model checkpoints (`51epochs_128batch`, `71epochs_64batch`, etc.). |
-| [`E3_05b_entrenamiento_binario_mejorado.ipynb`](notebooks/Etapa_3/E3_05b_entrenamiento_binario_mejorado.ipynb) | Hyperparameter tuning and architecture refinement utilizing batch normalization, dropout, Cosine Annealing/ReduceLROnPlateau learning schedules. | Improved baseline model (`mlp_v2`). |
-| [`E3_05c_analisis_errores_holdout.ipynb`](notebooks/Etapa_3/E3_05c_analisis_errores_holdout.ipynb) | Holdout validation on unseen, natural (unbalanced) traffic (`test_real_traffic.feather`). Evaluates ROC-AUC, PR-AUC, False Positive Rate (FPR), and decision threshold sensitivity. | Confusion matrices, threshold calibration curves, per-class error reports. |
-| [`E3_05d_entrenamiento_binario_focal_loss.ipynb`](notebooks/Etapa_3/E3_05d_entrenamiento_binario_focal_loss.ipynb) | Training with **Binary Focal Loss** ($\alpha=0.25, \gamma=2.0$) to mitigate class imbalance and focus gradients on hard-to-classify edge samples. | Robust teacher model with suppressed false alarms. |
-| [`E3_06_simulador_tiempo_real.ipynb`](notebooks/Etapa_3/E3_06_simulador_tiempo_real.ipynb) | Real-time traffic stream simulation testing batch inference throughput, per-packet classification latency, and memory consumption. | Latency vs. batch size benchmarks in software execution. |
+| [`E3_01_NAS_binario.ipynb`](notebooks/Etapa_3/E3_01_NAS_binario.ipynb) | Neural Architecture Search (MLP vs. 1D CNN) on the E2_02 train/validation partitions and its 16 selected features (test and holdout are not read). Fits four input preprocessings from E2_01 §7.5 on train only (raw · standard, raw · robust, `log1p` + p0.1–p99.9 clip · standard, idem · robust) and derives each one's `ap_fixed` input format. For each preprocessing and topology, runs a Hyperband search with the same budget and seed (objective: validation logloss). The top configurations of each search are retrained from scratch with three seeds and compared on validation: logloss, ROC-AUC, F1, false-positive rate and per-family detection, plus FPGA cost (weights and MACs per inference). **Result:** the MLP beats the 1D CNN with every preprocessing, at 3.6–16× fewer MACs. One network, D32 → D32+BN → D32 (2,689 weights, 2,592 MACs), is a finalist in all four searches, and it is adopted for every preprocessing so that their comparison does not depend on the architecture. Only raw · robust loses with it (0.004 logloss against its best finalist). With this network, `log1p` lowers the validation logloss from 0.121–0.123 to 0.113, and the two normalizations tie. Resumable: Keras Tuner state and finalist results are cached in `models/nas/E3_01/`. | `artifacts/E3_01/arquitectura_nas.json` (fitted preprocessing parameters, all trials, finalists, and the chosen architecture per preprocessing with its Keras JSON), figures in `figuras/Etapa_3/`. |
+| [`E3_02_entrenamiento_binario.ipynb`](notebooks/Etapa_3/E3_02_entrenamiento_binario.ipynb) | Floating-point training of the architecture that E3_01 chose for each input preprocessing, with the preprocessing parameters read from E3_01's JSON (never refitted). Trains each network from scratch for up to 200 epochs (ReduceLROnPlateau, early stopping, best-epoch weights restored) with three losses: binary cross-entropy, class-weighted cross-entropy and focal loss. The loss and the decision threshold are chosen on validation only: binary cross-entropy and threshold 0.5 (logit 0) for all four preprocessings. Test and holdout are read only afterwards, and are measured with the shared error-measurement protocol (`notebooks/comun/evaluacion.py`: 10 disjoint, class-stratified random samples of 20,000 rows per partition for the % error, and the full partition split into 10 disjoint class-stratified blocks for the false-positive rate and the per-family and per-class detail; mean ± std over the 10, identical rows for every model), which fills the floating-point cells of the results table. Resumable: every trained network is cached in `models/E3_02/` under a fingerprint of its configuration. | `artifacts/cuadro_resultados.json` (floating-point % error cells of the results table, each with the model's false-positive rate and per-family detection), `artifacts/E3_02/modelo_flotante.json` (chosen model per preprocessing with path and sha256, its preprocessing, cost, loss, threshold and its logit, and validation/test/holdout metrics), `models/E3_02/*/modelo.h5`, figures in `figuras/Etapa_3/`. |
 
 ### 3. `notebooks/Etapa_4/` — Edge Compression (TinyML)
 | File | Scientific Objective & Methodology | Primary Outputs / Artifacts |
 |---|---|---|
-| [`E4_07a_compresion_Pruning-QAT.ipynb`](notebooks/Etapa_4/E4_07a_compresion_Pruning-QAT.ipynb) / `_corregido` | Magnitude-based weight pruning enforcing 50%–70% sparsity combined with Quantization-Aware Training using TensorFlow Model Optimization (TF-MOT). | `QAT_15epochs_128batch/` compressed weights. |
-| [`E4_07b_compresion_Destillation.ipynb`](notebooks/Etapa_4/E4_07b_compresion_Destillation.ipynb) | Knowledge Distillation (KD) transferring logits from the high-capacity teacher network to an ultra-compact student model ($< 5\text{k}$ parameters). | `Destillation_15epochs_128batch/` student model. |
-| [`E4_07c_compresion_PQAT.ipynb`](notebooks/Etapa_4/E4_07c_compresion_PQAT.ipynb) | Simultaneous **Pruning + Quantization-Aware Training (PQAT)** using **QKeras** and custom Focal Loss, quantizing weights (`quantized_bits(8,2)`) and activations (`quantized_relu(8,2)`). | `PQAT_15epochs_128batch/` hardware-ready QModel. |
-| [`E4_07d_eval_compressed_model.ipynb`](notebooks/Etapa_4/E4_07d_eval_compressed_model.ipynb) | Rigorous comparative benchmark comparing Float32 baseline vs. Pruned vs. QAT vs. Distilled vs. PQAT on natural test traffic (`test_real_traffic.feather`). | Comprehensive metrics table (Accuracy, Precision, Recall, F1, Sparsity, Compression Ratio). |
+| [`E4_01_compresion_destilacion.ipynb`](notebooks/Etapa_4/E4_01_compresion_destilacion.ipynb) | Compression of the E3_02 floating-point model of each input preprocessing (the *teacher*) into a fixed-point *student*, by **knowledge distillation** (Hinton et al., 2015) combined with **quantization-aware training** (QKeras) and **magnitude pruning** (TF-MOT). The teacher's logits on train and validation are computed once; the distillation loss is α · BCE(y, σ(z)) + (1 − α) · T² · BCE(σ(z_teacher / T), σ(z / T)). Temperature and α are calibrated on a narrow float student. Then three steps, each trained with and without distillation (labels only, everything else equal): (1) width — float students with 32, 16, 8 and 4 neurons per hidden layer; (2) bits — the chosen width trained from scratch with weights, biases and activations quantized to 12, 10, 8, 6 and 4 bits and the input in its E3_01 `ap_fixed` format, against post-training quantization of the float student as a reference; (3) pruning — 50 % and 75 % of each layer's weights, gradual schedule (Zhu & Gupta, 2017). A student is accepted if, on the full validation set, its % error is at most 0.10 points above the teacher's and its mean per-family detection at most 0.5 points below (about the seed-to-seed variation measured in E3_01); width, bits and pruning are chosen once for the four preprocessings. Cost is counted on the quantized weights: non-zero weights, MACs, weight memory and BOPs (Baskin et al., 2021). The compressed model is measured on test and holdout with the shared protocol (`notebooks/comun/evaluacion.py`), together with the teacher (which reproduces E3_02's measurements), the same student trained the other way and the teacher quantized without retraining. Resumable: every student is cached in `models/E4_01/` under a fingerprint of its configuration. | `artifacts/cuadro_resultados.json` (fixed-point % error cells of the results table, each with the model's false-positive rate and per-family detection), `artifacts/E4_01/modelo_comprimido.json` (every student measured on validation with its cost, the decisions, and per preprocessing the compressed model with path, sha256, quantizers, cost, compression ratios and test/holdout measurements), `models/E4_01/*/modelo.h5` (QKeras, `qkeras.utils.load_qmodel`), figures in `figuras/Etapa_4/`. |
 
 ### 4. `notebooks/Etapa_5/` — High-Level Synthesis (HLS) & Hardware IP
 | File | Scientific Objective & Methodology | Primary Outputs / Artifacts |
 |---|---|---|
-| [`E5_05a_HLS4ML.ipynb`](notebooks/Etapa_5/E5_05a_HLS4ML.ipynb) | Full HLS pipeline using `hls4ml`. Converts the QKeras PQAT model into C++ HLS firmware, configures AXI-Stream interfaces (`io_stream`), sets parallelization reuse factors (Reuse Factor = 64), runs C-simulation, and invokes Vivado HLS for RTL synthesis. | Synthesized VHDL/Verilog RTL, Vivado IP Core (`.zip`), C-Simulation validation reports. |
-| [`plotting.py`](notebooks/Etapa_5/plotting.py) | Utility module for visualizing precision profiling and layer-by-layer quantization errors during HLS conversion. | Precision profiling figures. |
+| [`E5_01_sintesis_hls4ml.ipynb`](notebooks/Etapa_5/E5_01_sintesis_hls4ml.ipynb) | hls4ml firmware for the four E4_01 fixed-point models. Sets every type hls4ml would leave at its default (integer bits from each signal's worst-case bound), checks that the emitted firmware has them, compares the C simulation with QKeras row by row, and picks the implementation that fits the xc7z020 (Resource, reuse factor = n_in). Builds the four Vitis HLS projects; C simulation, synthesis and co-simulation are run in the Vitis HLS GUI. | `vitis/hls4ml/<modelo>_prj/`, `artifacts/E5_01/sintesis_hls4ml.json`, figures in `figuras/Etapa_5/`. |
+| [`E5_02_inferencia_pc_holdout.ipynb`](notebooks/Etapa_5/E5_02_inferencia_pc_holdout.ipynb) | Inference of the four QKeras models on the PC (TensorFlow) over the 10 holdout samples of the shared protocol, timed per packet and in batches, against the FPGA. | `artifacts/E5_02/`, `figuras/Etapa_5/e5_02_tiempo_pc_cpu_vs_fpga.png`. |
+| [`registrar_ip_vitis.py`](notebooks/Etapa_5/registrar_ip_vitis.py), [`registrar_overlay_vivado.py`](notebooks/Etapa_5/registrar_overlay_vivado.py) | Write the Vitis HLS and Vivado resources and times into the results table. | `artifacts/cuadro_resultados.json` |
 | [`docs/ip_core_vitis_y_overlay_pynq.md`](notebooks/Etapa_5/docs/ip_core_vitis_y_overlay_pynq.md) | Step-by-step guide: hls4ml firmware → `ids_axi` IP in Vitis HLS → Vivado block design → PYNQ overlay. | — |
 | [`docs/entorno_vitis_debian13.md`](notebooks/Etapa_5/docs/entorno_vitis_debian13.md) | The four environment fixes Vitis HLS 2022.2 needs on Debian 13. | — |
 
-The notebook writes the hls4ml firmware to [`vitis/hls4ml/`](vitis/hls4ml/) (wiped and regenerated on every run).
+E5_01 writes the hls4ml firmware to [`vitis/hls4ml/`](vitis/hls4ml/) (wiped and regenerated on every run).
 
-### 5. `notebooks/Etapa_6/` — PYNQ-Z2 Bring-up
+### 5. `notebooks/Etapa_6/` — Tests on the PYNQ-Z2 Board
 | File | Scientific Objective & Methodology | Primary Outputs / Artifacts |
 |---|---|---|
-| [`E6_08a_pynq_z2_primeros_pasos.ipynb`](notebooks/Etapa_6/E6_08a_pynq_z2_primeros_pasos.ipynb) | First steps on the board: Jupyter, base overlay, loading custom bitstreams. | — |
+| [`E6_01_prueba_holdout_fpga.ipynb`](notebooks/Etapa_6/E6_01_prueba_holdout_fpga.ipynb) | Sends the 10 holdout samples of the shared protocol to each of the four overlays on the board, as raw 32-feature packets, with the per-packet work on the ARM in Python. Checks that the FPGA reproduces the E4_01 fixed-point model, and splits the time into six segments from PC to PC, with a cycle counter in the PL for the IP itself. | `artifacts/E6_01/`, FPGA cells of `artifacts/cuadro_resultados.json`, `figuras/Etapa_6/e6_01_tiempos_por_tramo.png`. |
+| [`E6_02_preprocesamiento_c.ipynb`](notebooks/Etapa_6/E6_02_preprocesamiento_c.ipynb) | The same measurement with the whole per-packet path on the ARM in C (`embebido/ids_overlay/ids_c.c`): same IP words as E6_01, bit for bit, and the time of each segment against the Python version. | `artifacts/E6_02/`, `figuras/Etapa_6/e6_02_python_vs_c.png`. |
 | [`docs/and_gate_pynqz2.md`](notebooks/Etapa_6/docs/and_gate_pynqz2.md) | Minimal PL-only design (AND gate) validating the Vivado → `.bit` + `.hwh` → PYNQ flow. | `embebido/and_gate/` |
 
-### 6. Hardware — `vitis/`, `vivado/`, `embebido/`
+### 6. `notebooks/comun/` — Shared Code
+| File | Content |
+|---|---|
+| [`rutas.py`](notebooks/comun/rutas.py) | Project paths, resolved from the repository root (the folder with `.git`, or `IDS_IOT_ROOT`). |
+| [`config.py`](notebooks/comun/config.py) | Constants used by several notebooks: seed, label column, benign class, class → attack family map and the feature descriptions from the dataset README. |
+| [`reproducibilidad.py`](notebooks/comun/reproducibilidad.py) | `fijar_semillas`: seeds for Python, NumPy and, optionally, TensorFlow with deterministic operations. |
+| [`preprocesamiento.py`](notebooks/comun/preprocesamiento.py) | The four input preprocessings (raw or `log1p` + clip, with standard or robust normalization), fitted on train and saved to / rebuilt from JSON. |
+| [`metricas.py`](notebooks/comun/metricas.py) | Binary metrics, logloss and per-family and per-class detection. |
+| [`evaluacion.py`](notebooks/comun/evaluacion.py) | Shared error-measurement protocol: 10 disjoint class-stratified samples of 20,000 rows and 10 disjoint blocks covering the whole partition. |
+| [`cuadro.py`](notebooks/comun/cuadro.py) | The results table (`artifacts/cuadro_resultados.json`): `registrar_medicion` writes a cell with its false-positive rate and per-family detection; `tabla`, `tabla_fpr`, `tabla_deteccion` and `tabla_familias` show it. |
+| [`artefactos.py`](notebooks/comun/artefactos.py) | Readable paths, sha256 of files and current commit for each notebook's artifacts. |
+| [`informes_vivado.py`](notebooks/comun/informes_vivado.py) | Reads the Vivado 2022.2 reports of each overlay: design state, hierarchical utilization and timing. |
+
+### 7. Hardware and Other Folders
 | Folder | Content |
 |---|---|
-| [`vitis/`](vitis/README.md) | Vitis HLS 2022.2 projects: `hls4ml/` (generated network firmware) and `ids_axi/` (AXI wrapper, `build_ip.tcl`, exported IP in `ip/`). |
-| [`vivado/`](vivado/README.md) | Vivado 2022.2 projects: `and_gate_pynqz2/` (test design) and `ids_overlay/` (Zynq PS + AXI DMA + `ids_axi` block design). |
-| [`embebido/`](embebido/README.md) | What goes to the board: `.bit`/`.hwh` pairs and the board-side Python (`ids_driver.py`, `ids_server.py`), plus the PC-side `host_sender.py`. |
+| [`vitis/`](vitis/README.md) | Vitis HLS 2022.2 projects: `hls4ml/` (generated network firmware) and `ids_axi/` (AXI wrapper, `build_ip.tcl`, exported IP in `ip/<modelo>/`). |
+| [`vivado/`](vivado/README.md) | Vivado 2022.2 projects: `and_gate_pynqz2/` (test design) and `ids_overlay/` (Zynq PS + AXI DMA + `ids_axi` block design, one project per model, `build_overlay.tcl`, PL cycle counter in `rtl/`). |
+| [`embebido/`](embebido/README.md) | What goes to the board: the four `ids_<modelo>.bit`/`.hwh` pairs, the per-packet path in Python (`ids_driver.py`, `ids_server.py`) and in C (`ids_c.c`, `ids_driver_c.py`, `ids_server_c.py`), plus the PC-side `host_sender.py`. |
+| [`artifacts/`](artifacts/) | One folder per notebook with its decisions and measurements (JSON, `.npz`), and `cuadro_resultados.json`, the results table every stage fills. |
+| [`docs/`](docs/README.md) | `deuda_tecnica_notebooks.md` (technical-debt audit of the notebooks and its follow-up) and `referencias/` (tool manuals, outside git). |
 | [`figuras/`](figuras/README.md) | Every image and plot, grouped by stage, with the notebook it comes from. |
+| [`historico/`](historico/README.md) | Superseded notebooks (E3_06, E4_07a–d, E5_05a, E6_08a) and the models, data split, figures and hardware projects of the earlier 18-feature pipeline, kept as a record and not maintained. |
 
-### 7. `enviroments/` — Cross-Platform Environment Configurations
+### 8. `enviroments/` — Cross-Platform Environment Configurations
 | File | Description & Purpose |
 |---|---|
 | [`environment.yml`](enviroments/environment.yml) | Conda specification for local workstation development on Windows (CPU-only, Python 3.11, TensorFlow 2.14.0, QKeras, pyarrow). |
@@ -226,10 +237,10 @@ Ensure your Kaggle API token `kaggle.json` is located in `~/.kaggle/kaggle.json`
 
 | Model Type | Primary Method | Bitwidth / Sparsity | Target Platform | Checkpoint Directory |
 |---|---|---|---|---|
-| **Baseline DNN** | Full Precision (FP32) | 32-bit Float / 0% | CPU / GPU Server | `models/51epochs_128batch/`, `models/mlp_v2/` |
-| **Distilled Student**| Knowledge Distillation | 32-bit Float / Compact | Edge CPU | `models/Destillation_15epochs_128batch/` |
-| **Pruned QAT** | TF-MOT Pruning + QAT | 8-bit Int / ~60% Sparse | Edge TPU / MCU | `models/QAT_15epochs_128batch/` |
-| **PQAT (QKeras)** | Joint Prune + QKeras | `ap_fixed<8,2>` / ~60% | **Xilinx PYNQ-Z2 FPGA** | `models/PQAT_15epochs_128batch/` |
+| **Teacher** (E3_02) | D32 → D32+BN → D32, binary cross-entropy, one per input preprocessing | 32-bit float / no pruning | PC (CPU / GPU) | `models/E3_02/` |
+| **Compressed student** (E4_01) | Same network, knowledge distillation + QKeras QAT | 10-bit weights (±16) and activations / no pruning | **Xilinx PYNQ-Z2 FPGA** (hls4ml firmware in `vitis/hls4ml/<modelo>_prj/`) | `models/E4_01/` |
+
+The models of the earlier 18-feature pipeline (baseline MLPs, distilled, pruned + QAT and PQAT students) are in [`historico/models/`](historico/README.md).
 
 ---
 

@@ -1,0 +1,4126 @@
+{
+ "descripcion": "El cuadro de resultados de la memoria: una fila por preprocesamiento y, en las columnas, el % de\nerror de cada modelo (coma flotante, punto fijo, FPGA) y los recursos y el tiempo de cada\nimplementación.\n\nCada notebook escribe las celdas que mide con `registrar_medicion` (% de error) o `registrar`\n(recursos y tiempo) y nunca toca las demás. El cuadro vive en `artifacts/cuadro_resultados.json`, y\n`tabla()` lo devuelve con los mismos encabezados que en la memoria. Todas las celdas de % de error se\nmiden con el protocolo de `comun/evaluacion.py`: media ± desviación estándar sobre las mismas\nrepeticiones. Por eso, dos celdas de la misma partición son comparables entre sí, sea cual sea el\nmodelo o la etapa.\n\n«Testeo en train» es la partición test del conjunto balanceado de E2_02 (el conjunto con el que se\nentrena), que el entrenamiento nunca usa; «Testeo con holdout» es el holdout de E2_02, con la\ndistribución natural del tráfico. Las dos columnas no se comparan entre sí: el mismo modelo da un %\nde error muy distinto en cada una porque la mezcla de tráfico es otra (50 % de benigno en test,\n2,35 % en el holdout, donde casi todo el ataque es DDoS, DoS o Mirai).\n\n**FPR y detección por familia.** Junto a cada celda de % de error se guardan, del mismo modelo y la\nmisma partición, la FPR (tasa de falsas alarmas: fracción del benigno marcada como ataque) y la\ndetección de cada familia de ataque, medidas con los 10 bloques del protocolo (si la celda se\nregistró sin bloques, esas dos quedan sin medir). A diferencia del % de\nerror, no dependen de cuánto pesa cada familia en la partición: muestran lo que el % de error del\nholdout, dominado por DDoS, DoS y Mirai, esconde. `tabla_fpr()`, `tabla_deteccion()` y\n`tabla_familias()` las devuelven con las mismas filas que el cuadro.",
+ "filas": {
+  "A_estándar": "Sin transformar + Normalización estándar",
+  "A_robusta": "Sin transformar + Normalización robusta",
+  "D_estándar": "Escala logarítmica, recortando el 0,1 % de cada extremo + Normalización estándar",
+  "D_robusta": "Escala logarítmica, recortando el 0,1 % de cada extremo + Normalización robusta"
+ },
+ "columnas": {
+  "test_flotante": [
+   "Testeo en train",
+   "% de error de modelo en punto flotante"
+  ],
+  "test_punto_fijo": [
+   "Testeo en train",
+   "% de error de modelo en punto fijo"
+  ],
+  "holdout_flotante": [
+   "Testeo con holdout",
+   "% de error de modelo en punto flotante"
+  ],
+  "holdout_punto_fijo": [
+   "Testeo con holdout",
+   "% de error de modelo en punto fijo"
+  ],
+  "holdout_fpga": [
+   "Testeo con holdout",
+   "% de error de modelo embebido en FPGA"
+  ],
+  "recursos_vitis": [
+   "Recursos",
+   "Teórico Vitis"
+  ],
+  "recursos_vivado": [
+   "Recursos",
+   "Teórico Vivado"
+  ],
+  "recursos_fpga": [
+   "Recursos",
+   "Real FPGA"
+  ],
+  "tiempo_vitis": [
+   "Tiempo",
+   "Teórico Vitis"
+  ],
+  "tiempo_vivado": [
+   "Tiempo",
+   "Teórico Vivado"
+  ],
+  "tiempo_fpga": [
+   "Tiempo",
+   "Real FPGA"
+  ]
+ },
+ "familias_de_ataque": [
+  "DDoS",
+  "DoS",
+  "Mirai",
+  "Recon",
+  "Spoofing",
+  "Web",
+  "BruteForce"
+ ],
+ "celdas": {
+  "A_estándar": {
+   "test_flotante": {
+    "media": 4.651999999999999,
+    "desv": 0.06416991333777676,
+    "repeticiones": 10,
+    "unidad": "%",
+    "texto": null,
+    "fuente": "notebooks/Etapa_3/E3_02_entrenamiento_binario.ipynb",
+    "fecha": "2026-11-25T20:58:55",
+    "bloques": 10,
+    "fpr_pct": {
+     "media": 2.684542969383579,
+     "desv": 0.11346737841484975
+    },
+    "deteccion_media_familias_pct": {
+     "media": 84.78415948108582,
+     "desv": 0.7971294226942026
+    },
+    "deteccion_por_familia_pct": {
+     "DDoS": {
+      "media": 99.99398315275985,
+      "desv": 0.007767716459160558
+     },
+     "DoS": {
+      "media": 99.99579301640725,
+      "desv": 0.013303650232090718
+     },
+     "Mirai": {
+      "media": 99.99439461883408,
+      "desv": 0.01772577163771648
+     },
+     "Recon": {
+      "media": 78.0896772713915,
+      "desv": 0.8281960081650465
+     },
+     "Spoofing": {
+      "media": 73.23744835158281,
+      "desv": 1.0351791141081013
+     },
+     "Web": {
+      "media": 71.71107624835616,
+      "desv": 2.616679032251381
+     },
+     "BruteForce": {
+      "media": 70.46674370826914,
+      "desv": 4.537712911061216
+     }
+    },
+    "detalle": {
+     "modelo": "models/E3_02/A_estandar_bce_099fb75afd/modelo.h5",
+     "sha256_modelo": "7a189640bb550474877c069b219d4daf0d7986cf9a859e5f025a568c49a4b2fa",
+     "perdida": "bce",
+     "umbral": 0.5,
+     "particion": "data/particiones/test.feather",
+     "huella_muestras": "93cef52799308c12",
+     "huella_bloques": "669d942a8dd51fc3",
+     "submuestra": null,
+     "decision_provisional": false
+    }
+   },
+   "holdout_flotante": {
+    "media": 0.538,
+    "desv": 0.037800646672892894,
+    "repeticiones": 10,
+    "unidad": "%",
+    "texto": null,
+    "fuente": "notebooks/Etapa_3/E3_02_entrenamiento_binario.ipynb",
+    "fecha": "2026-11-25T20:58:55",
+    "bloques": 10,
+    "fpr_pct": {
+     "media": 2.8392168615743314,
+     "desv": 0.10564013731629293
+    },
+    "deteccion_media_familias_pct": {
+     "media": 84.48018796252087,
+     "desv": 0.8201084070488375
+    },
+    "deteccion_por_familia_pct": {
+     "DDoS": {
+      "media": 99.9975871405933,
+      "desv": 0.0008064358617216226
+     },
+     "DoS": {
+      "media": 99.99592124596306,
+      "desv": 0.002334238694391607
+     },
+     "Mirai": {
+      "media": 99.99886110548547,
+      "desv": 0.0018337943887977925
+     },
+     "Recon": {
+      "media": 76.42150965965361,
+      "desv": 0.43288992942709775
+     },
+     "Spoofing": {
+      "media": 75.02979395991704,
+      "desv": 0.6640631984666948
+     },
+     "Web": {
+      "media": 70.68804779338531,
+      "desv": 4.660510976417691
+     },
+     "BruteForce": {
+      "media": 69.22959483264826,
+      "desv": 4.553258960002392
+     }
+    },
+    "detalle": {
+     "modelo": "models/E3_02/A_estandar_bce_099fb75afd/modelo.h5",
+     "sha256_modelo": "7a189640bb550474877c069b219d4daf0d7986cf9a859e5f025a568c49a4b2fa",
+     "perdida": "bce",
+     "umbral": 0.5,
+     "particion": "data/particiones/holdout.feather",
+     "huella_muestras": "0e1f1ff9e1c98531",
+     "huella_bloques": "12efb4b66de92da2",
+     "submuestra": null,
+     "decision_provisional": false
+    }
+   },
+   "test_punto_fijo": {
+    "media": 4.673,
+    "desv": 0.12365273955719705,
+    "repeticiones": 10,
+    "unidad": "%",
+    "texto": null,
+    "fuente": "notebooks/Etapa_4/E4_01_compresion_destilacion.ipynb",
+    "fecha": "2026-12-01T22:29:53",
+    "bloques": 10,
+    "fpr_pct": {
+     "media": 2.4740957558493593,
+     "desv": 0.15203085046756953
+    },
+    "deteccion_media_familias_pct": {
+     "media": 84.09731585285076,
+     "desv": 0.545184770195581
+    },
+    "deteccion_por_familia_pct": {
+     "DDoS": {
+      "media": 99.99548736455287,
+      "desv": 0.007266033454132701
+     },
+     "DoS": {
+      "media": 99.99158603281447,
+      "desv": 0.026607300464185933
+     },
+     "Mirai": {
+      "media": 99.99439461883408,
+      "desv": 0.01772577163771648
+     },
+     "Recon": {
+      "media": 77.03709398508742,
+      "desv": 0.9364939736556013
+     },
+     "Spoofing": {
+      "media": 72.66522762735596,
+      "desv": 0.9283930467837803
+     },
+     "Web": {
+      "media": 70.45671769467462,
+      "desv": 2.389996501567556
+     },
+     "BruteForce": {
+      "media": 68.54070364663585,
+      "desv": 3.1864406911890257
+     }
+    },
+    "detalle": {
+     "modelo": "models/E4_01/A_estandar_a32_b10_p0_kd-T1-a0.5_0f6db30a78/modelo.h5",
+     "sha256_modelo": "83bf8ee1d61528bbeb49396a3ae7f9e50eb66cdc8794506940b5aec095a39b0a",
+     "configuracion": "a32_b10_p0_kd-T1-a0.5",
+     "capas": "D32 → D32+BN → D32",
+     "bits": 10,
+     "poda": 0.0,
+     "entrenamiento": "destilacion",
+     "destilacion": {
+      "temperatura": 1.0,
+      "alpha": 0.5
+     },
+     "entrada": "ap_fixed<26,9>",
+     "costo": {
+      "pesos": 2642,
+      "macs": 2545,
+      "memoria_bits": 26420,
+      "bops": 405380.0
+     },
+     "maestro": "models/E3_02/A_estandar_bce_099fb75afd/modelo.h5",
+     "sha256_maestro": "7a189640bb550474877c069b219d4daf0d7986cf9a859e5f025a568c49a4b2fa",
+     "umbral": 0.5,
+     "logit_umbral": 0.0,
+     "particion": "data/particiones/test.feather",
+     "huella_muestras": "93cef52799308c12",
+     "huella_bloques": "669d942a8dd51fc3",
+     "submuestra": null,
+     "decision_provisional": false
+    }
+   },
+   "holdout_punto_fijo": {
+    "media": 0.529,
+    "desv": 0.03389526351702975,
+    "repeticiones": 10,
+    "unidad": "%",
+    "texto": null,
+    "fuente": "notebooks/Etapa_4/E4_01_compresion_destilacion.ipynb",
+    "fecha": "2026-12-01T22:29:53",
+    "bloques": 10,
+    "fpr_pct": {
+     "media": 2.5724146528752803,
+     "desv": 0.11137936493751459
+    },
+    "deteccion_media_familias_pct": {
+     "media": 83.72802579303396,
+     "desv": 0.8463772780423272
+    },
+    "deteccion_por_familia_pct": {
+     "DDoS": {
+      "media": 99.99826391867418,
+      "desv": 0.000726745980602343
+     },
+     "DoS": {
+      "media": 99.99653925321067,
+      "desv": 0.0014031824552729806
+     },
+     "Mirai": {
+      "media": 99.99848146917705,
+      "desv": 0.001960414864263691
+     },
+     "Recon": {
+      "media": 75.72210056468153,
+      "desv": 0.6212767627141113
+     },
+     "Spoofing": {
+      "media": 74.47481401687611,
+      "desv": 0.6348284374063827
+     },
+     "Web": {
+      "media": 68.51608115245843,
+      "desv": 4.067240434397173
+     },
+     "BruteForce": {
+      "media": 67.38990017615971,
+      "desv": 4.448411951683632
+     }
+    },
+    "detalle": {
+     "modelo": "models/E4_01/A_estandar_a32_b10_p0_kd-T1-a0.5_0f6db30a78/modelo.h5",
+     "sha256_modelo": "83bf8ee1d61528bbeb49396a3ae7f9e50eb66cdc8794506940b5aec095a39b0a",
+     "configuracion": "a32_b10_p0_kd-T1-a0.5",
+     "capas": "D32 → D32+BN → D32",
+     "bits": 10,
+     "poda": 0.0,
+     "entrenamiento": "destilacion",
+     "destilacion": {
+      "temperatura": 1.0,
+      "alpha": 0.5
+     },
+     "entrada": "ap_fixed<26,9>",
+     "costo": {
+      "pesos": 2642,
+      "macs": 2545,
+      "memoria_bits": 26420,
+      "bops": 405380.0
+     },
+     "maestro": "models/E3_02/A_estandar_bce_099fb75afd/modelo.h5",
+     "sha256_maestro": "7a189640bb550474877c069b219d4daf0d7986cf9a859e5f025a568c49a4b2fa",
+     "umbral": 0.5,
+     "logit_umbral": 0.0,
+     "particion": "data/particiones/holdout.feather",
+     "huella_muestras": "0e1f1ff9e1c98531",
+     "huella_bloques": "12efb4b66de92da2",
+     "submuestra": null,
+     "decision_provisional": false
+    }
+   },
+   "recursos_vitis": {
+    "media": null,
+    "desv": null,
+    "repeticiones": null,
+    "unidad": "recursos",
+    "texto": "LUT 33682 (63.3 %), FF 15380 (14.5 %), DSP 98 (44.5 %), BRAM_18K 48 (17.1 %)",
+    "fuente": "notebooks/Etapa_5/registrar_ip_vitis.py",
+    "fecha": "2026-12-07T02:27:34",
+    "detalle": {
+     "medicion": "síntesis C de Vitis HLS de la función top ids_axi: estimación de recursos del RTL generado",
+     "informe": "vitis/ids_axi/ids_axi_prj_A_estandar/solution1/syn/report/ids_axi_csynth.xml",
+     "recursos": {
+      "LUT": 33682,
+      "FF": 15380,
+      "DSP": 98,
+      "BRAM_18K": 48
+     },
+     "disponibles": {
+      "LUT": 53200,
+      "FF": 106400,
+      "DSP": 220,
+      "BRAM_18K": 280
+     },
+     "fraccion": {
+      "LUT": 0.6331203007518797,
+      "FF": 0.14454887218045112,
+      "DSP": 0.44545454545454544,
+      "BRAM_18K": 0.17142857142857143
+     },
+     "recurso_max": "LUT",
+     "fraccion_max": 0.6331203007518797,
+     "nucleo_myproject": {
+      "BRAM_18K": 48,
+      "DSP": 98,
+      "FF": 14576,
+      "LUT": 32959,
+      "URAM": 0
+     },
+     "ip": "ids_axi (envoltorio AXI-Stream / AXI-Lite / LED) + myproject (hls4ml)",
+     "proyecto": "vitis/ids_axi/ids_axi_prj_A_estandar",
+     "ip_exportado": "vitis/ids_axi/ip/A_estandar",
+     "ip_con_component_xml": true,
+     "firmware": "vitis/hls4ml/A_estandar_prj/firmware",
+     "firmware_igual_a_e5_01": true,
+     "parte": "xc7z020-clg400-1",
+     "periodo_ns": 10.0,
+     "incertidumbre_ns": 1.25,
+     "reloj_estimado_ns": 8.702,
+     "cumple_reloj": true,
+     "simulacion_c": "PASA - 1000 filas, 0 con otro veredicto que QKeras (tolerancia 2)",
+     "cosimulacion": "Pass",
+     "vitis_hls": "2022.2"
+    }
+   },
+   "tiempo_vitis": {
+    "media": 2.27,
+    "desv": null,
+    "repeticiones": null,
+    "unidad": "µs",
+    "texto": "2.23–2.27 µs por paquete (223–227 ciclos a 100 MHz); en lotes de 1000, 1.93 µs por paquete",
+    "fuente": "notebooks/Etapa_5/registrar_ip_vitis.py",
+    "fecha": "2026-12-07T02:27:34",
+    "detalle": {
+     "medicion": "cosimulación RTL (Verilog, xsim) de Vitis HLS: ciclos entre ap_start y ap_done de cada llamada al IP",
+     "informe": "vitis/ids_axi/ids_axi_prj_A_estandar/solution1/sim/report/verilog/result.transaction.rpt",
+     "banco_de_pruebas": "vitis/ids_axi/src/ids_axi_tb.cpp con vitis/hls4ml/A_estandar_prj/tb_data (1000 filas de validación)",
+     "llamadas": [
+      "lote con todas las filas",
+      "una fila",
+      "una fila",
+      "sin paquetes"
+     ],
+     "como_se_obtiene": "Por paquete: ciclos de las llamadas de una sola fila por el período del reloj (la media es el peor). En lote: ciclos de la llamada con 1000 filas, divididos por 1000, por el período; el IP procesa los paquetes uno detrás de otro. Por paquete en lote = suma de las latencias de las capas (io_stream: cada capa espera el vector entero de la anterior) + lectura de las 16 features, umbral y escritura.",
+     "supuestos": "el DMA entrega una palabra por ciclo, sin pausas; no incluye el procesador (preprocesamiento, cuantización, DMA, Python)",
+     "ciclos": {
+      "un_paquete": [
+       227,
+       223
+      ],
+      "lote": 193036,
+      "filas_lote": 1000,
+      "por_paquete_en_lote": 193.036,
+      "sin_paquetes": 35
+     },
+     "tiempo_us": {
+      "un_paquete": {
+       "min": 2.23,
+       "max": 2.27
+      },
+      "por_paquete_en_lote": 1.93036
+     },
+     "paquetes_por_segundo_en_lote": 518038,
+     "capas_ciclos": {
+      "dense_3": 19,
+      "relu_5": 1,
+      "dense_6": 35,
+      "normalize_8": 34,
+      "relu_9": 1,
+      "dense_10": 35,
+      "relu_12": 1,
+      "dense_13": 35
+     },
+     "suma_capas_ciclos": 161,
+     "resto_por_paquete_en_lote_ciclos": 32.036,
+     "ip": "ids_axi (envoltorio AXI-Stream / AXI-Lite / LED) + myproject (hls4ml)",
+     "proyecto": "vitis/ids_axi/ids_axi_prj_A_estandar",
+     "ip_exportado": "vitis/ids_axi/ip/A_estandar",
+     "ip_con_component_xml": true,
+     "firmware": "vitis/hls4ml/A_estandar_prj/firmware",
+     "firmware_igual_a_e5_01": true,
+     "parte": "xc7z020-clg400-1",
+     "periodo_ns": 10.0,
+     "incertidumbre_ns": 1.25,
+     "reloj_estimado_ns": 8.702,
+     "cumple_reloj": true,
+     "simulacion_c": "PASA - 1000 filas, 0 con otro veredicto que QKeras (tolerancia 2)",
+     "cosimulacion": "Pass",
+     "vitis_hls": "2022.2"
+    }
+   },
+   "recursos_vivado": {
+    "media": null,
+    "desv": null,
+    "repeticiones": null,
+    "unidad": "recursos",
+    "texto": "LUT 13889 (26.1 %), FF 13668 (12.8 %), DSP 130 (59.1 %), BRAM_18K 48 (17.1 %)",
+    "fuente": "notebooks/Etapa_5/registrar_overlay_vivado.py",
+    "fecha": "2026-12-09T01:18:54",
+    "detalle": {
+     "medicion": "Vivado: report_utilization -hierarchical sobre el diseño implementado; fila ids_axi_0 (el IP solo)",
+     "informe": "vivado/ids_overlay/utilizacion_jerarquica_A_estandar.rpt",
+     "estado_del_diseno": "Physopt postRoute",
+     "recursos": {
+      "LUT": 13889,
+      "FF": 13668,
+      "DSP": 130,
+      "BRAM_18K": 48
+     },
+     "disponibles": {
+      "LUT": 53200,
+      "FF": 106400,
+      "BRAM_18K": 280,
+      "DSP": 220
+     },
+     "fraccion": {
+      "LUT": 0.26107142857142857,
+      "FF": 0.12845864661654136,
+      "DSP": 0.5909090909090909,
+      "BRAM_18K": 0.17142857142857143
+     },
+     "detalle_ip": {
+      "LUT": 13889,
+      "FF": 13668,
+      "DSP": 130,
+      "BRAM_18K": 48,
+      "LUT_logica": 13863,
+      "LUTRAM": 26,
+      "SRL": 0,
+      "RAMB36": 0,
+      "RAMB18": 48,
+      "modulo": "ids_overlay_ids_axi_0_0"
+     },
+     "overlay_completo": {
+      "LUT": 16835,
+      "FF": 17997,
+      "DSP": 130,
+      "BRAM_18K": 52
+     },
+     "proyecto": "vivado/ids_overlay/vivado_A_estandar",
+     "estrategia_implementacion": "Performance_ExplorePostRoutePhysOpt",
+     "temporizacion": {
+      "reloj": "clk_fpga_0",
+      "periodo_ns": 10.0,
+      "frecuencia_mhz": 100.0,
+      "wns_ns": 0.057,
+      "tns_ns": 0.0,
+      "whs_ns": 0.026,
+      "ths_ns": 0.0,
+      "cumple": true,
+      "frecuencia_maxima_mhz": 100.57326762546515,
+      "estado": "implementado"
+     },
+     "bitstream": "vivado/ids_overlay/vivado_A_estandar/vivado_A_estandar.runs/impl_1/ids_overlay_wrapper.bit",
+     "sha256_bit": "749206580a60f1fdd838d273598ac3b8141d0196497ff39887939734fb8d56d6",
+     "bit_placa": "embebido/ids_overlay/ids_A_estandar.bit",
+     "bit_placa_igual_al_implementado": true,
+     "vivado": "2022.2"
+    }
+   },
+   "tiempo_vivado": {
+    "media": 2.27,
+    "desv": null,
+    "repeticiones": null,
+    "unidad": "µs",
+    "texto": "2.23–2.27 µs por paquete a 100 MHz, reloj cumplido tras la implementación (WNS +0.057 ns, WHS +0.026 ns); en lotes de 1000, 1.93 µs por paquete",
+    "fuente": "notebooks/Etapa_5/registrar_overlay_vivado.py",
+    "fecha": "2026-12-09T01:18:54",
+    "detalle": {
+     "medicion": "ciclos de la cosimulación de Vitis HLS (celda tiempo_vitis) por el período del reloj del PL que cumple la implementación de Vivado",
+     "informe": "vivado/ids_overlay/vivado_A_estandar/vivado_A_estandar.runs/impl_1/ids_overlay_wrapper_timing_summary_postroute_physopted.rpt",
+     "ciclos": {
+      "un_paquete": [
+       227,
+       223
+      ],
+      "lote": 193036,
+      "filas_lote": 1000,
+      "por_paquete_en_lote": 193.036,
+      "sin_paquetes": 35
+     },
+     "periodo_ns": 10.0,
+     "tiempo_us": {
+      "un_paquete": {
+       "min": 2.23,
+       "max": 2.27
+      },
+      "por_paquete_en_lote": 1.93036
+     },
+     "frecuencia_maxima_mhz": 100.57326762546515,
+     "tiempo_a_frecuencia_maxima_us": {
+      "un_paquete_max": 2.2570609999999998,
+      "por_paquete_en_lote": 1.919356948
+     },
+     "nota": "el overlay corre a la frecuencia del reloj del PL, no a la máxima",
+     "proyecto": "vivado/ids_overlay/vivado_A_estandar",
+     "estrategia_implementacion": "Performance_ExplorePostRoutePhysOpt",
+     "temporizacion": {
+      "reloj": "clk_fpga_0",
+      "periodo_ns": 10.0,
+      "frecuencia_mhz": 100.0,
+      "wns_ns": 0.057,
+      "tns_ns": 0.0,
+      "whs_ns": 0.026,
+      "ths_ns": 0.0,
+      "cumple": true,
+      "frecuencia_maxima_mhz": 100.57326762546515,
+      "estado": "implementado"
+     },
+     "bitstream": "vivado/ids_overlay/vivado_A_estandar/vivado_A_estandar.runs/impl_1/ids_overlay_wrapper.bit",
+     "sha256_bit": "749206580a60f1fdd838d273598ac3b8141d0196497ff39887939734fb8d56d6",
+     "bit_placa": "embebido/ids_overlay/ids_A_estandar.bit",
+     "bit_placa_igual_al_implementado": true,
+     "vivado": "2022.2"
+    }
+   },
+   "holdout_fpga": {
+    "media": 0.5295,
+    "desv": 0.03386656824132678,
+    "repeticiones": 10,
+    "unidad": "%",
+    "texto": null,
+    "fuente": "notebooks/Etapa_6/E6_01_prueba_holdout_fpga.ipynb",
+    "fecha": "2026-12-09T01:27:14",
+    "bloques": null,
+    "detalle": {
+     "modelo": "A_estandar",
+     "overlay": "ids_A_estandar.bit",
+     "sha256_bit": "749206580a60f1fdd838d273598ac3b8141d0196497ff39887939734fb8d56d6",
+     "sha256_hwh": "be384feb1a538bdc0ff3137c070f5fcf3a66e05b12a8f5fbc2ac725337f28951",
+     "pynq": "3.0.1",
+     "fclk0_mhz": 100.0,
+     "cpu_mhz": 650.0,
+     "host_placa": "192.168.2.99",
+     "particion": "data/particiones/holdout.feather",
+     "huella_muestras": "0e1f1ff9e1c98531",
+     "medicion": "veredicto (bit 16) de la palabra que devuelve el IP en la placa, modo lote",
+     "umbral_logit": 0.0,
+     "entrada": "ap_fixed<26,9,AP_RND_CONV,AP_SAT>",
+     "salida": "ap_fixed<16,10,AP_TRN,AP_SAT>",
+     "punto_fijo_e4_01_por_repeticion": [
+      0.56,
+      0.535,
+      0.53,
+      0.475,
+      0.59,
+      0.54,
+      0.495,
+      0.525,
+      0.495,
+      0.545
+     ],
+     "verificacion": {
+      "paquete_a_paquete_igual_a_lote": true,
+      "palabras_iguales": 10000,
+      "palabras_comparadas": 10000,
+      "saturados": 0,
+      "delta_filas_por_repeticion": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0
+      ],
+      "delta_filas_max": 1,
+      "delta_error_pp": 0.0004999999999999894,
+      "dentro_de_tolerancia": true,
+      "filas_esperadas_firmware_vs_qkeras": 2.8702038144580304,
+      "sha256_overlay_verificado": true,
+      "ok": true
+     },
+     "fpr_y_familias": "no medidas: hacen falta los 10 bloques, que cubren el holdout entero"
+    }
+   },
+   "tiempo_fpga": {
+    "media": 1.9206500000000002,
+    "desv": 0.000316192627646138,
+    "repeticiones": 10,
+    "unidad": "µs",
+    "texto": "1.92 ± 0.00 µs por paquete (192–220 ciclos a 100 MHz, contados en el PL); en lotes de 20,000, 1.93 µs por paquete; con el DMA lanzado y esperado desde el ARM, 709 µs por paquete",
+    "fuente": "notebooks/Etapa_6/E6_01_prueba_holdout_fpga.ipynb",
+    "fecha": "2026-12-09T01:27:14",
+    "detalle": {
+     "modelo": "A_estandar",
+     "overlay": "ids_A_estandar.bit",
+     "sha256_bit": "749206580a60f1fdd838d273598ac3b8141d0196497ff39887939734fb8d56d6",
+     "sha256_hwh": "be384feb1a538bdc0ff3137c070f5fcf3a66e05b12a8f5fbc2ac725337f28951",
+     "pynq": "3.0.1",
+     "fclk0_mhz": 100.0,
+     "cpu_mhz": 650.0,
+     "host_placa": "192.168.2.99",
+     "medicion": "contador de ciclos en el PL (vivado/ids_overlay/rtl/contador_latencia.v, leído por axi_gpio_0): ciclos de FCLK0 desde que el IP acepta la primera palabra de la transferencia hasta que el canal S2MM del DMA acepta su último resultado, divididos por la frecuencia de FCLK0. Un paquete por petición (modo paquete a paquete); media ± desviación de las medias de las 10 repeticiones (1,000 paquetes cada una)",
+     "por_repeticion_us": [
+      1.92108,
+      1.92027,
+      1.92081,
+      1.92054,
+      1.92027,
+      1.92082,
+      1.92054,
+      1.92081,
+      1.92028,
+      1.92108
+     ],
+     "contador_pl": {
+      "fclk0_mhz": 100.0,
+      "medicion": "ciclos de FCLK0 desde que el IP acepta la primera palabra de la transferencia hasta que el canal S2MM del DMA acepta su último resultado (vivado/ids_overlay/rtl/contador_latencia.v, leído por axi_gpio_0)",
+      "un_paquete": {
+       "ciclos_media": 192.065,
+       "ciclos_mediana": 192.0,
+       "ciclos_min": 192,
+       "ciclos_max": 220,
+       "us_por_repeticion": [
+        1.92108,
+        1.92027,
+        1.92081,
+        1.92054,
+        1.92027,
+        1.92082,
+        1.92054,
+        1.92081,
+        1.92028,
+        1.92108
+       ]
+      },
+      "lote": {
+       "filas": 20000,
+       "ciclos_por_paquete_por_repeticion": [
+        192.99995,
+        192.99995,
+        192.99995,
+        192.99995,
+        192.99995,
+        192.99995,
+        192.99995,
+        192.99995,
+        192.99995,
+        192.99995
+       ],
+       "us_por_paquete_por_repeticion": [
+        1.9299994999999999,
+        1.9299994999999999,
+        1.9299994999999999,
+        1.9299994999999999,
+        1.9299994999999999,
+        1.9299994999999999,
+        1.9299994999999999,
+        1.9299994999999999,
+        1.9299994999999999,
+        1.9299994999999999
+       ],
+       "ciclos_primer_resultado": [
+        192,
+        192,
+        192,
+        192,
+        192,
+        192,
+        192,
+        192,
+        192,
+        192
+       ]
+      },
+      "cosimulacion_vitis_hls": {
+       "medicion": "ciclos entre ap_start y ap_done",
+       "un_paquete": [
+        227,
+        223
+       ],
+       "por_paquete_en_lote": 193.036,
+       "filas_lote": 1000
+      },
+      "transferencias_medidas": 10010
+     },
+     "lote_us": {
+      "media": 1.9299994999999999,
+      "desv": 0.0,
+      "por_repeticion": [
+       1.9299994999999999,
+       1.9299994999999999,
+       1.9299994999999999,
+       1.9299994999999999,
+       1.9299994999999999,
+       1.9299994999999999,
+       1.9299994999999999,
+       1.9299994999999999,
+       1.9299994999999999,
+       1.9299994999999999
+      ],
+      "filas_por_lote": 20000
+     },
+     "dma_desde_el_arm_us": {
+      "medicion": "canales MM2S + S2MM del AXI DMA (etapas ps_a_pl y pl_a_ps de ids_driver.ETAPAS_DMA), medidos con time.perf_counter_ns en el ARM: el IP más lanzar y esperar cada canal desde Python; sin las copias a y desde los búferes contiguos ni los registros AXI-Lite",
+      "un_paquete": {
+       "media": 708.9115715,
+       "desv": 11.472103599918315,
+       "por_repeticion": [
+        716.447932,
+        709.1279670000001,
+        713.529589,
+        717.8651540000001,
+        712.0602799999999,
+        720.8885419999999,
+        700.3861589999999,
+        711.323202,
+        706.6690249999999,
+        680.817865
+       ],
+       "mediana": 704.9659999999999,
+       "p95": 779.5667000000001
+      },
+      "lote_por_paquete": {
+       "media": 1.966448555,
+       "desv": 0.002530181759440503
+      }
+     },
+     "lote_por_paquete_us": {
+      "red_ida": {
+       "media": 12.197084565,
+       "desv": 0.019242949822019684
+      },
+      "preprocesamiento": {
+       "media": 15.001404230000002,
+       "desv": 0.2510003055084988
+      },
+      "ps_a_pl": {
+       "media": 2.569337845,
+       "desv": 0.032227421359219716
+      },
+      "pl_a_ps": {
+       "media": 0.032630030000000004,
+       "desv": 0.0016604141458282837
+      },
+      "respuesta": {
+       "media": 0.047581029999999996,
+       "desv": 0.0015448254317415797
+      },
+      "red_vuelta": {
+       "media": 0.3891668,
+       "desv": 0.006603879191143277
+      },
+      "seleccion": {
+       "media": 1.35380299,
+       "desv": 0.005788315213226246
+      },
+      "total": {
+       "media": 30.2372045,
+       "desv": 0.29158679965978124
+      },
+      "red_ida_y_vuelta": {
+       "media": 12.586251364999999,
+       "desv": 0.017283111903645097
+      },
+      "placa": {
+       "media": 17.650953134999998,
+       "desv": 0.2857081253525108
+      },
+      "dma_carga": {
+       "media": 0.59989787,
+       "desv": 0.027935831596080266
+      },
+      "dma_control": {
+       "media": 0.017185945,
+       "desv": 0.0030929776697877337
+      },
+      "dma_ps_a_pl": {
+       "media": 1.95225403,
+       "desv": 0.0021119251293020783
+      },
+      "dma_pl_a_ps": {
+       "media": 0.014194525000000003,
+       "desv": 0.000755164037459559
+      },
+      "dma_descarga": {
+       "media": 0.018435504999999998,
+       "desv": 0.0009167785342194451
+      },
+      "ip_pl": {
+       "media": 1.9299994999999999,
+       "desv": 0.0
+      }
+     },
+     "paquete_us": {
+      "red_ida": {
+       "media": 519.3622210750001,
+       "desv": 12.964599872836562,
+       "mediana": 507.906125,
+       "p95": 607.2590749999998
+      },
+      "preprocesamiento": {
+       "media": 1328.9850053,
+       "desv": 24.397201704719496,
+       "mediana": 1324.898,
+       "p95": 1401.4403
+      },
+      "ps_a_pl": {
+       "media": 879.1617732000001,
+       "desv": 14.66918855856815,
+       "mediana": 874.523,
+       "p95": 950.1425499999999
+      },
+      "pl_a_ps": {
+       "media": 287.34440340000003,
+       "desv": 4.541772616591733,
+       "mediana": 285.619,
+       "p95": 300.4848999999999
+      },
+      "respuesta": {
+       "media": 378.7631972,
+       "desv": 7.355055372203739,
+       "mediana": 376.031,
+       "p95": 421.13954999999976
+      },
+      "red_vuelta": {
+       "media": 789.014589825,
+       "desv": 39.01152384999971,
+       "mediana": 788.09825,
+       "p95": 1037.8773124999998
+      },
+      "seleccion": {
+       "media": 162.32101300000002,
+       "desv": 2.8548015832526357,
+       "mediana": 160.96,
+       "p95": 170.19604999999999
+      },
+      "total": {
+       "media": 4182.631189999999,
+       "desv": 81.0125966142502,
+       "mediana": 4159.65,
+       "p95": 4515.91
+      },
+      "red_ida_y_vuelta": {
+       "media": 1308.3768109,
+       "desv": 47.979541211849245,
+       "mediana": 1302.275,
+       "p95": 1591.9570499999995
+      },
+      "placa": {
+       "media": 2874.2543791,
+       "desv": 49.69738090292239,
+       "mediana": 2864.197,
+       "p95": 2960.3471499999996
+      },
+      "dma_carga": {
+       "media": 176.0192916,
+       "desv": 3.4014967529595643,
+       "mediana": 174.831,
+       "p95": 181.594
+      },
+      "dma_control": {
+       "media": 253.5696989,
+       "desv": 3.900754715395543,
+       "mediana": 252.0865,
+       "p95": 260.34525
+      },
+      "dma_ps_a_pl": {
+       "media": 449.57278269999995,
+       "desv": 7.586888842157785,
+       "mediana": 446.606,
+       "p95": 496.2485999999999
+      },
+      "dma_pl_a_ps": {
+       "media": 259.3387888,
+       "desv": 4.002969414904078,
+       "mediana": 257.85249999999996,
+       "p95": 269.7783
+      },
+      "dma_descarga": {
+       "media": 28.0056146,
+       "desv": 0.5907023545285732,
+       "mediana": 27.637,
+       "p95": 29.637299999999996
+      },
+      "ip_pl": {
+       "media": 1.9206500000000002,
+       "desv": 0.000316192627646138,
+       "mediana": 1.92,
+       "p95": 1.92
+      }
+     },
+     "filas_paquete_a_paquete": 10000,
+     "sincronizacion": {
+      "sincronizaciones": 212,
+      "rtt_min_us": 485.5,
+      "rtt_mediano_us": 852.85,
+      "incertidumbre_max_us": 440.1,
+      "deriva_ppm": 8.98866616655375,
+      "red_ida_negativa": 0,
+      "red_vuelta_negativa": 0
+     }
+    }
+   },
+   "recursos_fpga": {
+    "media": null,
+    "desv": null,
+    "repeticiones": null,
+    "unidad": "recursos",
+    "texto": "LUT 16835 (31.6 %), FF 17997 (16.9 %), DSP 130 (59.1 %), BRAM_18K 52 (18.6 %)",
+    "fuente": "notebooks/Etapa_6/E6_01_prueba_holdout_fpga.ipynb",
+    "fecha": "2026-12-09T01:27:14",
+    "detalle": {
+     "modelo": "A_estandar",
+     "overlay": "ids_A_estandar.bit",
+     "sha256_bit": "749206580a60f1fdd838d273598ac3b8141d0196497ff39887939734fb8d56d6",
+     "sha256_hwh": "be384feb1a538bdc0ff3137c070f5fcf3a66e05b12a8f5fbc2ac725337f28951",
+     "pynq": "3.0.1",
+     "fclk0_mhz": 100.0,
+     "cpu_mhz": 650.0,
+     "host_placa": "192.168.2.99",
+     "medicion": "Vivado: report_utilization -hierarchical del overlay implementado (fila ids_overlay_wrapper), el mismo bitstream que cargó la placa (sha256); incluye el contador de ciclos y su AXI GPIO (por_bloque)",
+     "informe": "vivado/ids_overlay/utilizacion_jerarquica_A_estandar.rpt",
+     "estado_del_diseno": "Physopt postRoute",
+     "recursos": {
+      "LUT": 16835,
+      "FF": 17997,
+      "DSP": 130,
+      "BRAM_18K": 52
+     },
+     "disponibles": {
+      "LUT": 53200,
+      "FF": 106400,
+      "BRAM_18K": 280,
+      "DSP": 220
+     },
+     "fraccion": {
+      "LUT": 0.31644736842105264,
+      "FF": 0.16914473684210526,
+      "DSP": 0.5909090909090909,
+      "BRAM_18K": 0.18571428571428572
+     },
+     "por_bloque": {
+      "ids_overlay_wrapper": {
+       "LUT": 16835,
+       "FF": 17997,
+       "DSP": 130,
+       "BRAM_18K": 52
+      },
+      "ids_overlay_i": {
+       "LUT": 16835,
+       "FF": 17997,
+       "DSP": 130,
+       "BRAM_18K": 52
+      },
+      "axi_dma_0": {
+       "LUT": 1297,
+       "FF": 1898,
+       "DSP": 0,
+       "BRAM_18K": 4
+      },
+      "axi_gpio_0": {
+       "LUT": 126,
+       "FF": 542,
+       "DSP": 0,
+       "BRAM_18K": 0
+      },
+      "axi_mem_intercon": {
+       "LUT": 953,
+       "FF": 1102,
+       "DSP": 0,
+       "BRAM_18K": 0
+      },
+      "contador_latencia_0": {
+       "LUT": 21,
+       "FF": 98,
+       "DSP": 0,
+       "BRAM_18K": 0
+      },
+      "ids_axi_0": {
+       "LUT": 13889,
+       "FF": 13668,
+       "DSP": 130,
+       "BRAM_18K": 48
+      },
+      "processing_system7_0": {
+       "LUT": 0,
+       "FF": 0,
+       "DSP": 0,
+       "BRAM_18K": 0
+      },
+      "ps7_0_axi_periph": {
+       "LUT": 533,
+       "FF": 656,
+       "DSP": 0,
+       "BRAM_18K": 0
+      },
+      "rst_ps7_0_100M": {
+       "LUT": 17,
+       "FF": 33,
+       "DSP": 0,
+       "BRAM_18K": 0
+      }
+     },
+     "temporizacion": {
+      "reloj": "clk_fpga_0",
+      "periodo_ns": 10.0,
+      "frecuencia_mhz": 100.0,
+      "wns_ns": 0.057,
+      "tns_ns": 0.0,
+      "whs_ns": 0.026,
+      "ths_ns": 0.0,
+      "cumple": true,
+      "frecuencia_maxima_mhz": 100.57326762546515,
+      "estado": "implementado"
+     }
+    }
+   }
+  },
+  "A_robusta": {
+   "test_flotante": {
+    "media": 4.3549999999999995,
+    "desv": 0.12310790208412913,
+    "repeticiones": 10,
+    "unidad": "%",
+    "texto": null,
+    "fuente": "notebooks/Etapa_3/E3_02_entrenamiento_binario.ipynb",
+    "fecha": "2026-11-25T20:58:55",
+    "bloques": 10,
+    "fpr_pct": {
+     "media": 2.370896531297622,
+     "desv": 0.15265625178104722
+    },
+    "deteccion_media_familias_pct": {
+     "media": 85.40676112853376,
+     "desv": 0.5931574695602871
+    },
+    "deteccion_por_familia_pct": {
+     "DDoS": {
+      "media": 99.9909742765751,
+      "desv": 0.014533836473020072
+     },
+     "DoS": {
+      "media": 100.0,
+      "desv": 0.0
+     },
+     "Mirai": {
+      "media": 99.99439461883408,
+      "desv": 0.01772577163771648
+     },
+     "Recon": {
+      "media": 79.12937049503587,
+      "desv": 0.7806575877329895
+     },
+     "Spoofing": {
+      "media": 73.472876741491,
+      "desv": 1.043717638345965
+     },
+     "Web": {
+      "media": 75.52967838310585,
+      "desv": 2.5825532085729623
+     },
+     "BruteForce": {
+      "media": 69.73003338469441,
+      "desv": 3.3317445218960473
+     }
+    },
+    "detalle": {
+     "modelo": "models/E3_02/A_robusta_bce_c911327513/modelo.h5",
+     "sha256_modelo": "12cf9a10ac65927da6cd36dd1446be47c587be69b7a5f36b5f03bb7b60b562ea",
+     "perdida": "bce",
+     "umbral": 0.5,
+     "particion": "data/particiones/test.feather",
+     "huella_muestras": "93cef52799308c12",
+     "huella_bloques": "669d942a8dd51fc3",
+     "submuestra": null,
+     "decision_provisional": false
+    }
+   },
+   "holdout_flotante": {
+    "media": 0.5035000000000001,
+    "desv": 0.03300252515591294,
+    "repeticiones": 10,
+    "unidad": "%",
+    "texto": null,
+    "fuente": "notebooks/Etapa_3/E3_02_entrenamiento_binario.ipynb",
+    "fecha": "2026-11-25T20:58:55",
+    "bloques": 10,
+    "fpr_pct": {
+     "media": 2.4130619914323295,
+     "desv": 0.08369294641942747
+    },
+    "deteccion_media_familias_pct": {
+     "media": 85.31603748082307,
+     "desv": 0.6726869405044433
+    },
+    "deteccion_por_familia_pct": {
+     "DDoS": {
+      "media": 99.99770484113662,
+      "desv": 0.0008750914698186485
+     },
+     "DoS": {
+      "media": 99.99666284427198,
+      "desv": 0.002022554917516206
+     },
+     "Mirai": {
+      "media": 99.99886104783599,
+      "desv": 0.0025624470679990142
+     },
+     "Recon": {
+      "media": 77.73020302000074,
+      "desv": 0.821514594550769
+     },
+     "Spoofing": {
+      "media": 75.6135652428059,
+      "desv": 0.7122909907868504
+     },
+     "Web": {
+      "media": 73.42840688468384,
+      "desv": 3.8463840551612636
+     },
+     "BruteForce": {
+      "media": 70.44685848502643,
+      "desv": 3.3168361671153153
+     }
+    },
+    "detalle": {
+     "modelo": "models/E3_02/A_robusta_bce_c911327513/modelo.h5",
+     "sha256_modelo": "12cf9a10ac65927da6cd36dd1446be47c587be69b7a5f36b5f03bb7b60b562ea",
+     "perdida": "bce",
+     "umbral": 0.5,
+     "particion": "data/particiones/holdout.feather",
+     "huella_muestras": "0e1f1ff9e1c98531",
+     "huella_bloques": "12efb4b66de92da2",
+     "submuestra": null,
+     "decision_provisional": false
+    }
+   },
+   "test_punto_fijo": {
+    "media": 4.6785,
+    "desv": 0.15827279544437733,
+    "repeticiones": 10,
+    "unidad": "%",
+    "texto": null,
+    "fuente": "notebooks/Etapa_4/E4_01_compresion_destilacion.ipynb",
+    "fecha": "2026-12-01T22:29:53",
+    "bloques": 10,
+    "fpr_pct": {
+     "media": 3.226848280981249,
+     "desv": 0.14651786562582328
+    },
+    "deteccion_media_familias_pct": {
+     "media": 86.15210768800539,
+     "desv": 0.6079702228342829
+    },
+    "deteccion_por_familia_pct": {
+     "DDoS": {
+      "media": 99.99247871466748,
+      "desv": 0.010637272727037895
+     },
+     "DoS": {
+      "media": 99.99158249158249,
+      "desv": 0.017745665881977943
+     },
+     "Mirai": {
+      "media": 99.99439461883408,
+      "desv": 0.01772577163771648
+     },
+     "Recon": {
+      "media": 79.60382078210064,
+      "desv": 0.8905604224455349
+     },
+     "Spoofing": {
+      "media": 73.86006090213779,
+      "desv": 1.05584279230988
+     },
+     "Web": {
+      "media": 76.54460428822526,
+      "desv": 1.7467569657707087
+     },
+     "BruteForce": {
+      "media": 73.07781201849,
+      "desv": 4.26697528795424
+     }
+    },
+    "detalle": {
+     "modelo": "models/E4_01/A_robusta_a32_b10_p0_kd-T1-a0.5_9e5e7a2b88/modelo.h5",
+     "sha256_modelo": "addb542f31aa42360cb81415e9339c20920f07f4186ca13da6877ef8870ca576",
+     "configuracion": "a32_b10_p0_kd-T1-a0.5",
+     "capas": "D32 → D32+BN → D32",
+     "bits": 10,
+     "poda": 0.0,
+     "entrenamiento": "destilacion",
+     "destilacion": {
+      "temperatura": 1.0,
+      "alpha": 0.5
+     },
+     "entrada": "ap_fixed<25,18>",
+     "costo": {
+      "pesos": 2641,
+      "macs": 2544,
+      "memoria_bits": 26410,
+      "bops": 398518.0
+     },
+     "maestro": "models/E3_02/A_robusta_bce_c911327513/modelo.h5",
+     "sha256_maestro": "12cf9a10ac65927da6cd36dd1446be47c587be69b7a5f36b5f03bb7b60b562ea",
+     "umbral": 0.5,
+     "logit_umbral": 0.0,
+     "particion": "data/particiones/test.feather",
+     "huella_muestras": "93cef52799308c12",
+     "huella_bloques": "669d942a8dd51fc3",
+     "submuestra": null,
+     "decision_provisional": false
+    }
+   },
+   "holdout_punto_fijo": {
+    "media": 0.5119999999999999,
+    "desv": 0.030294847380004684,
+    "repeticiones": 10,
+    "unidad": "%",
+    "texto": null,
+    "fuente": "notebooks/Etapa_4/E4_01_compresion_destilacion.ipynb",
+    "fecha": "2026-12-01T22:29:53",
+    "bloques": 10,
+    "fpr_pct": {
+     "media": 3.300888037417522,
+     "desv": 0.13272940378557208
+    },
+    "deteccion_media_familias_pct": {
+     "media": 85.77581223551859,
+     "desv": 0.5214191946757322
+    },
+    "deteccion_por_familia_pct": {
+     "DDoS": {
+      "media": 99.99738116459916,
+      "desv": 0.0009852408270042265
+     },
+     "DoS": {
+      "media": 99.99653923793389,
+      "desv": 0.002084589549421902
+     },
+     "Mirai": {
+      "media": 99.99848141152758,
+      "desv": 0.002654526496522051
+     },
+     "Recon": {
+      "media": 78.51142460909031,
+      "desv": 0.7610051619415402
+     },
+     "Spoofing": {
+      "media": 75.67318103631786,
+      "desv": 0.6545592922003562
+     },
+     "Web": {
+      "media": 74.96184025610205,
+      "desv": 3.5291034219506314
+     },
+     "BruteForce": {
+      "media": 71.29183793305931,
+      "desv": 3.5393174069154023
+     }
+    },
+    "detalle": {
+     "modelo": "models/E4_01/A_robusta_a32_b10_p0_kd-T1-a0.5_9e5e7a2b88/modelo.h5",
+     "sha256_modelo": "addb542f31aa42360cb81415e9339c20920f07f4186ca13da6877ef8870ca576",
+     "configuracion": "a32_b10_p0_kd-T1-a0.5",
+     "capas": "D32 → D32+BN → D32",
+     "bits": 10,
+     "poda": 0.0,
+     "entrenamiento": "destilacion",
+     "destilacion": {
+      "temperatura": 1.0,
+      "alpha": 0.5
+     },
+     "entrada": "ap_fixed<25,18>",
+     "costo": {
+      "pesos": 2641,
+      "macs": 2544,
+      "memoria_bits": 26410,
+      "bops": 398518.0
+     },
+     "maestro": "models/E3_02/A_robusta_bce_c911327513/modelo.h5",
+     "sha256_maestro": "12cf9a10ac65927da6cd36dd1446be47c587be69b7a5f36b5f03bb7b60b562ea",
+     "umbral": 0.5,
+     "logit_umbral": 0.0,
+     "particion": "data/particiones/holdout.feather",
+     "huella_muestras": "0e1f1ff9e1c98531",
+     "huella_bloques": "12efb4b66de92da2",
+     "submuestra": null,
+     "decision_provisional": false
+    }
+   },
+   "recursos_vitis": {
+    "media": null,
+    "desv": null,
+    "repeticiones": null,
+    "unidad": "recursos",
+    "texto": "LUT 33239 (62.5 %), FF 13784 (13.0 %), DSP 98 (44.5 %), BRAM_18K 48 (17.1 %)",
+    "fuente": "notebooks/Etapa_5/registrar_ip_vitis.py",
+    "fecha": "2026-12-07T02:27:34",
+    "detalle": {
+     "medicion": "síntesis C de Vitis HLS de la función top ids_axi: estimación de recursos del RTL generado",
+     "informe": "vitis/ids_axi/ids_axi_prj_A_robusta/solution1/syn/report/ids_axi_csynth.xml",
+     "recursos": {
+      "LUT": 33239,
+      "FF": 13784,
+      "DSP": 98,
+      "BRAM_18K": 48
+     },
+     "disponibles": {
+      "LUT": 53200,
+      "FF": 106400,
+      "DSP": 220,
+      "BRAM_18K": 280
+     },
+     "fraccion": {
+      "LUT": 0.6247932330827067,
+      "FF": 0.12954887218045114,
+      "DSP": 0.44545454545454544,
+      "BRAM_18K": 0.17142857142857143
+     },
+     "recurso_max": "LUT",
+     "fraccion_max": 0.6247932330827067,
+     "nucleo_myproject": {
+      "BRAM_18K": 48,
+      "DSP": 98,
+      "FF": 12996,
+      "LUT": 32516,
+      "URAM": 0
+     },
+     "ip": "ids_axi (envoltorio AXI-Stream / AXI-Lite / LED) + myproject (hls4ml)",
+     "proyecto": "vitis/ids_axi/ids_axi_prj_A_robusta",
+     "ip_exportado": "vitis/ids_axi/ip/A_robusta",
+     "ip_con_component_xml": true,
+     "firmware": "vitis/hls4ml/A_robusta_prj/firmware",
+     "firmware_igual_a_e5_01": true,
+     "parte": "xc7z020-clg400-1",
+     "periodo_ns": 10.0,
+     "incertidumbre_ns": 1.25,
+     "reloj_estimado_ns": 8.702,
+     "cumple_reloj": true,
+     "simulacion_c": "PASA - 1000 filas, 0 con otro veredicto que QKeras (tolerancia 2)",
+     "cosimulacion": "Pass",
+     "vitis_hls": "2022.2"
+    }
+   },
+   "tiempo_vitis": {
+    "media": 2.27,
+    "desv": null,
+    "repeticiones": null,
+    "unidad": "µs",
+    "texto": "2.23–2.27 µs por paquete (223–227 ciclos a 100 MHz); en lotes de 1000, 1.93 µs por paquete",
+    "fuente": "notebooks/Etapa_5/registrar_ip_vitis.py",
+    "fecha": "2026-12-07T02:27:34",
+    "detalle": {
+     "medicion": "cosimulación RTL (Verilog, xsim) de Vitis HLS: ciclos entre ap_start y ap_done de cada llamada al IP",
+     "informe": "vitis/ids_axi/ids_axi_prj_A_robusta/solution1/sim/report/verilog/result.transaction.rpt",
+     "banco_de_pruebas": "vitis/ids_axi/src/ids_axi_tb.cpp con vitis/hls4ml/A_robusta_prj/tb_data (1000 filas de validación)",
+     "llamadas": [
+      "lote con todas las filas",
+      "una fila",
+      "una fila",
+      "sin paquetes"
+     ],
+     "como_se_obtiene": "Por paquete: ciclos de las llamadas de una sola fila por el período del reloj (la media es el peor). En lote: ciclos de la llamada con 1000 filas, divididos por 1000, por el período; el IP procesa los paquetes uno detrás de otro. Por paquete en lote = suma de las latencias de las capas (io_stream: cada capa espera el vector entero de la anterior) + lectura de las 16 features, umbral y escritura.",
+     "supuestos": "el DMA entrega una palabra por ciclo, sin pausas; no incluye el procesador (preprocesamiento, cuantización, DMA, Python)",
+     "ciclos": {
+      "un_paquete": [
+       227,
+       223
+      ],
+      "lote": 193036,
+      "filas_lote": 1000,
+      "por_paquete_en_lote": 193.036,
+      "sin_paquetes": 35
+     },
+     "tiempo_us": {
+      "un_paquete": {
+       "min": 2.23,
+       "max": 2.27
+      },
+      "por_paquete_en_lote": 1.93036
+     },
+     "paquetes_por_segundo_en_lote": 518038,
+     "capas_ciclos": {
+      "dense_3": 19,
+      "relu_5": 1,
+      "dense_6": 35,
+      "normalize_8": 34,
+      "relu_9": 1,
+      "dense_10": 35,
+      "relu_12": 1,
+      "dense_13": 35
+     },
+     "suma_capas_ciclos": 161,
+     "resto_por_paquete_en_lote_ciclos": 32.036,
+     "ip": "ids_axi (envoltorio AXI-Stream / AXI-Lite / LED) + myproject (hls4ml)",
+     "proyecto": "vitis/ids_axi/ids_axi_prj_A_robusta",
+     "ip_exportado": "vitis/ids_axi/ip/A_robusta",
+     "ip_con_component_xml": true,
+     "firmware": "vitis/hls4ml/A_robusta_prj/firmware",
+     "firmware_igual_a_e5_01": true,
+     "parte": "xc7z020-clg400-1",
+     "periodo_ns": 10.0,
+     "incertidumbre_ns": 1.25,
+     "reloj_estimado_ns": 8.702,
+     "cumple_reloj": true,
+     "simulacion_c": "PASA - 1000 filas, 0 con otro veredicto que QKeras (tolerancia 2)",
+     "cosimulacion": "Pass",
+     "vitis_hls": "2022.2"
+    }
+   },
+   "recursos_vivado": {
+    "media": null,
+    "desv": null,
+    "repeticiones": null,
+    "unidad": "recursos",
+    "texto": "LUT 11138 (20.9 %), FF 11954 (11.2 %), DSP 162 (73.6 %), BRAM_18K 48 (17.1 %)",
+    "fuente": "notebooks/Etapa_5/registrar_overlay_vivado.py",
+    "fecha": "2026-12-09T01:18:54",
+    "detalle": {
+     "medicion": "Vivado: report_utilization -hierarchical sobre el diseño implementado; fila ids_axi_0 (el IP solo)",
+     "informe": "vivado/ids_overlay/utilizacion_jerarquica_A_robusta.rpt",
+     "estado_del_diseno": "Physopt postRoute",
+     "recursos": {
+      "LUT": 11138,
+      "FF": 11954,
+      "DSP": 162,
+      "BRAM_18K": 48
+     },
+     "disponibles": {
+      "LUT": 53200,
+      "FF": 106400,
+      "BRAM_18K": 280,
+      "DSP": 220
+     },
+     "fraccion": {
+      "LUT": 0.2093609022556391,
+      "FF": 0.11234962406015038,
+      "DSP": 0.7363636363636363,
+      "BRAM_18K": 0.17142857142857143
+     },
+     "detalle_ip": {
+      "LUT": 11138,
+      "FF": 11954,
+      "DSP": 162,
+      "BRAM_18K": 48,
+      "LUT_logica": 11112,
+      "LUTRAM": 26,
+      "SRL": 0,
+      "RAMB36": 0,
+      "RAMB18": 48,
+      "modulo": "ids_overlay_ids_axi_0_0"
+     },
+     "overlay_completo": {
+      "LUT": 14083,
+      "FF": 16281,
+      "DSP": 162,
+      "BRAM_18K": 52
+     },
+     "proyecto": "vivado/ids_overlay/vivado_A_robusta",
+     "estrategia_implementacion": "Performance_ExplorePostRoutePhysOpt",
+     "temporizacion": {
+      "reloj": "clk_fpga_0",
+      "periodo_ns": 10.0,
+      "frecuencia_mhz": 100.0,
+      "wns_ns": 0.079,
+      "tns_ns": 0.0,
+      "whs_ns": 0.01,
+      "ths_ns": 0.0,
+      "cumple": true,
+      "frecuencia_maxima_mhz": 100.79629069650238,
+      "estado": "implementado"
+     },
+     "bitstream": "vivado/ids_overlay/vivado_A_robusta/vivado_A_robusta.runs/impl_1/ids_overlay_wrapper.bit",
+     "sha256_bit": "76df439d73667464d26eae08f86a11ee799055503e4925f49bcab90a18813f85",
+     "bit_placa": "embebido/ids_overlay/ids_A_robusta.bit",
+     "bit_placa_igual_al_implementado": true,
+     "vivado": "2022.2"
+    }
+   },
+   "tiempo_vivado": {
+    "media": 2.27,
+    "desv": null,
+    "repeticiones": null,
+    "unidad": "µs",
+    "texto": "2.23–2.27 µs por paquete a 100 MHz, reloj cumplido tras la implementación (WNS +0.079 ns, WHS +0.010 ns); en lotes de 1000, 1.93 µs por paquete",
+    "fuente": "notebooks/Etapa_5/registrar_overlay_vivado.py",
+    "fecha": "2026-12-09T01:18:54",
+    "detalle": {
+     "medicion": "ciclos de la cosimulación de Vitis HLS (celda tiempo_vitis) por el período del reloj del PL que cumple la implementación de Vivado",
+     "informe": "vivado/ids_overlay/vivado_A_robusta/vivado_A_robusta.runs/impl_1/ids_overlay_wrapper_timing_summary_postroute_physopted.rpt",
+     "ciclos": {
+      "un_paquete": [
+       227,
+       223
+      ],
+      "lote": 193036,
+      "filas_lote": 1000,
+      "por_paquete_en_lote": 193.036,
+      "sin_paquetes": 35
+     },
+     "periodo_ns": 10.0,
+     "tiempo_us": {
+      "un_paquete": {
+       "min": 2.23,
+       "max": 2.27
+      },
+      "por_paquete_en_lote": 1.93036
+     },
+     "frecuencia_maxima_mhz": 100.79629069650238,
+     "tiempo_a_frecuencia_maxima_us": {
+      "un_paquete_max": 2.252067,
+      "por_paquete_en_lote": 1.915110156
+     },
+     "nota": "el overlay corre a la frecuencia del reloj del PL, no a la máxima",
+     "proyecto": "vivado/ids_overlay/vivado_A_robusta",
+     "estrategia_implementacion": "Performance_ExplorePostRoutePhysOpt",
+     "temporizacion": {
+      "reloj": "clk_fpga_0",
+      "periodo_ns": 10.0,
+      "frecuencia_mhz": 100.0,
+      "wns_ns": 0.079,
+      "tns_ns": 0.0,
+      "whs_ns": 0.01,
+      "ths_ns": 0.0,
+      "cumple": true,
+      "frecuencia_maxima_mhz": 100.79629069650238,
+      "estado": "implementado"
+     },
+     "bitstream": "vivado/ids_overlay/vivado_A_robusta/vivado_A_robusta.runs/impl_1/ids_overlay_wrapper.bit",
+     "sha256_bit": "76df439d73667464d26eae08f86a11ee799055503e4925f49bcab90a18813f85",
+     "bit_placa": "embebido/ids_overlay/ids_A_robusta.bit",
+     "bit_placa_igual_al_implementado": true,
+     "vivado": "2022.2"
+    }
+   },
+   "holdout_fpga": {
+    "media": 0.512,
+    "desv": 0.030840089349921,
+    "repeticiones": 10,
+    "unidad": "%",
+    "texto": null,
+    "fuente": "notebooks/Etapa_6/E6_01_prueba_holdout_fpga.ipynb",
+    "fecha": "2026-12-09T01:27:14",
+    "bloques": null,
+    "detalle": {
+     "modelo": "A_robusta",
+     "overlay": "ids_A_robusta.bit",
+     "sha256_bit": "76df439d73667464d26eae08f86a11ee799055503e4925f49bcab90a18813f85",
+     "sha256_hwh": "f5332b097fa7f096beb66a61aa9a1e4f7284a549cf1a8294e590aeb21baa33c3",
+     "pynq": "3.0.1",
+     "fclk0_mhz": 100.0,
+     "cpu_mhz": 650.0,
+     "host_placa": "192.168.2.99",
+     "particion": "data/particiones/holdout.feather",
+     "huella_muestras": "0e1f1ff9e1c98531",
+     "medicion": "veredicto (bit 16) de la palabra que devuelve el IP en la placa, modo lote",
+     "umbral_logit": 0.0,
+     "entrada": "ap_fixed<25,18,AP_RND_CONV,AP_SAT>",
+     "salida": "ap_fixed<16,10,AP_TRN,AP_SAT>",
+     "punto_fijo_e4_01_por_repeticion": [
+      0.535,
+      0.505,
+      0.53,
+      0.48,
+      0.55,
+      0.56,
+      0.475,
+      0.485,
+      0.49,
+      0.51
+     ],
+     "verificacion": {
+      "paquete_a_paquete_igual_a_lote": true,
+      "palabras_iguales": 10000,
+      "palabras_comparadas": 10000,
+      "saturados": 0,
+      "delta_filas_por_repeticion": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       -1
+      ],
+      "delta_filas_max": 1,
+      "delta_error_pp": -2.2204460492503132e-17,
+      "dentro_de_tolerancia": true,
+      "filas_esperadas_firmware_vs_qkeras": 3.469947895091052,
+      "sha256_overlay_verificado": true,
+      "ok": true
+     },
+     "fpr_y_familias": "no medidas: hacen falta los 10 bloques, que cubren el holdout entero"
+    }
+   },
+   "tiempo_fpga": {
+    "media": 1.9203549999999996,
+    "desv": 0.00029006704205907267,
+    "repeticiones": 10,
+    "unidad": "µs",
+    "texto": "1.92 ± 0.00 µs por paquete (192–220 ciclos a 100 MHz, contados en el PL); en lotes de 20,000, 1.93 µs por paquete; con el DMA lanzado y esperado desde el ARM, 698 µs por paquete",
+    "fuente": "notebooks/Etapa_6/E6_01_prueba_holdout_fpga.ipynb",
+    "fecha": "2026-12-09T01:27:14",
+    "detalle": {
+     "modelo": "A_robusta",
+     "overlay": "ids_A_robusta.bit",
+     "sha256_bit": "76df439d73667464d26eae08f86a11ee799055503e4925f49bcab90a18813f85",
+     "sha256_hwh": "f5332b097fa7f096beb66a61aa9a1e4f7284a549cf1a8294e590aeb21baa33c3",
+     "pynq": "3.0.1",
+     "fclk0_mhz": 100.0,
+     "cpu_mhz": 650.0,
+     "host_placa": "192.168.2.99",
+     "medicion": "contador de ciclos en el PL (vivado/ids_overlay/rtl/contador_latencia.v, leído por axi_gpio_0): ciclos de FCLK0 desde que el IP acepta la primera palabra de la transferencia hasta que el canal S2MM del DMA acepta su último resultado, divididos por la frecuencia de FCLK0. Un paquete por petición (modo paquete a paquete); media ± desviación de las medias de las 10 repeticiones (1,000 paquetes cada una)",
+     "por_repeticion_us": [
+      1.92,
+      1.92055,
+      1.92,
+      1.92082,
+      1.92027,
+      1.92027,
+      1.92056,
+      1.92,
+      1.92054,
+      1.92054
+     ],
+     "contador_pl": {
+      "fclk0_mhz": 100.0,
+      "medicion": "ciclos de FCLK0 desde que el IP acepta la primera palabra de la transferencia hasta que el canal S2MM del DMA acepta su último resultado (vivado/ids_overlay/rtl/contador_latencia.v, leído por axi_gpio_0)",
+      "un_paquete": {
+       "ciclos_media": 192.0355,
+       "ciclos_mediana": 192.0,
+       "ciclos_min": 192,
+       "ciclos_max": 220,
+       "us_por_repeticion": [
+        1.92,
+        1.92055,
+        1.92,
+        1.92082,
+        1.92027,
+        1.92027,
+        1.92056,
+        1.92,
+        1.92054,
+        1.92054
+       ]
+      },
+      "lote": {
+       "filas": 20000,
+       "ciclos_por_paquete_por_repeticion": [
+        192.99995,
+        192.99995,
+        192.99995,
+        192.99995,
+        192.99995,
+        192.99995,
+        192.99995,
+        192.99995,
+        192.99995,
+        192.99995
+       ],
+       "us_por_paquete_por_repeticion": [
+        1.9299994999999999,
+        1.9299994999999999,
+        1.9299994999999999,
+        1.9299994999999999,
+        1.9299994999999999,
+        1.9299994999999999,
+        1.9299994999999999,
+        1.9299994999999999,
+        1.9299994999999999,
+        1.9299994999999999
+       ],
+       "ciclos_primer_resultado": [
+        192,
+        192,
+        192,
+        192,
+        192,
+        192,
+        192,
+        192,
+        192,
+        192
+       ]
+      },
+      "cosimulacion_vitis_hls": {
+       "medicion": "ciclos entre ap_start y ap_done",
+       "un_paquete": [
+        227,
+        223
+       ],
+       "por_paquete_en_lote": 193.036,
+       "filas_lote": 1000
+      },
+      "transferencias_medidas": 10010
+     },
+     "lote_us": {
+      "media": 1.9299994999999999,
+      "desv": 0.0,
+      "por_repeticion": [
+       1.9299994999999999,
+       1.9299994999999999,
+       1.9299994999999999,
+       1.9299994999999999,
+       1.9299994999999999,
+       1.9299994999999999,
+       1.9299994999999999,
+       1.9299994999999999,
+       1.9299994999999999,
+       1.9299994999999999
+      ],
+      "filas_por_lote": 20000
+     },
+     "dma_desde_el_arm_us": {
+      "medicion": "canales MM2S + S2MM del AXI DMA (etapas ps_a_pl y pl_a_ps de ids_driver.ETAPAS_DMA), medidos con time.perf_counter_ns en el ARM: el IP más lanzar y esperar cada canal desde Python; sin las copias a y desde los búferes contiguos ni los registros AXI-Lite",
+      "un_paquete": {
+       "media": 698.2769046999999,
+       "desv": 11.125167929796811,
+       "por_repeticion": [
+        686.8984909999999,
+        702.4484500000001,
+        684.735097,
+        704.5278679999999,
+        695.493297,
+        686.126705,
+        695.971211,
+        697.1072300000001,
+        710.1967400000001,
+        719.263958
+       ],
+       "mediana": 681.354,
+       "p95": 758.29995
+      },
+      "lote_por_paquete": {
+       "media": 1.9647029449999998,
+       "desv": 0.000741014945287118
+      }
+     },
+     "lote_por_paquete_us": {
+      "red_ida": {
+       "media": 12.354261507499999,
+       "desv": 0.1545407386079633
+      },
+      "preprocesamiento": {
+       "media": 14.91778361,
+       "desv": 0.26182647041786855
+      },
+      "ps_a_pl": {
+       "media": 2.55313813,
+       "desv": 0.005531253726286295
+      },
+      "pl_a_ps": {
+       "media": 0.032375505,
+       "desv": 0.0006733004804072744
+      },
+      "respuesta": {
+       "media": 0.044776510000000005,
+       "desv": 0.0005749480521461621
+      },
+      "red_vuelta": {
+       "media": 0.4005242375,
+       "desv": 0.015332432994940496
+      },
+      "seleccion": {
+       "media": 1.391962855,
+       "desv": 0.10614259555347505
+      },
+      "total": {
+       "media": 30.3028595,
+       "desv": 0.4181601921542752
+      },
+      "red_ida_y_vuelta": {
+       "media": 12.754785745000001,
+       "desv": 0.15925430050708228
+      },
+      "placa": {
+       "media": 17.548073755,
+       "desv": 0.2626453913167908
+      },
+      "dma_carga": {
+       "media": 0.586943015,
+       "desv": 0.005392869690055268
+      },
+      "dma_control": {
+       "media": 0.015318715,
+       "desv": 7.648078934535647e-05
+      },
+      "dma_ps_a_pl": {
+       "media": 1.9508763999999998,
+       "desv": 0.0006345916390352453
+      },
+      "dma_pl_a_ps": {
+       "media": 0.013826545,
+       "desv": 0.0005891820061416596
+      },
+      "dma_descarga": {
+       "media": 0.018548960000000003,
+       "desv": 0.00048284471554872955
+      },
+      "ip_pl": {
+       "media": 1.9299994999999999,
+       "desv": 0.0
+      }
+     },
+     "paquete_us": {
+      "red_ida": {
+       "media": 534.0490125499999,
+       "desv": 4.942131708146522,
+       "mediana": 524.96775,
+       "p95": 637.5647749999999
+      },
+      "preprocesamiento": {
+       "media": 1311.5954969,
+       "desv": 25.160530861539126,
+       "mediana": 1290.9965,
+       "p95": 1402.6794499999999
+      },
+      "ps_a_pl": {
+       "media": 864.3669824000001,
+       "desv": 14.453673355205888,
+       "mediana": 845.135,
+       "p95": 939.1799499999998
+      },
+      "pl_a_ps": {
+       "media": 283.5388099,
+       "desv": 4.533059162604192,
+       "mediana": 276.14750000000004,
+       "p95": 299.8964499999999
+      },
+      "respuesta": {
+       "media": 370.9720879,
+       "desv": 6.691662693282015,
+       "mediana": 361.56600000000003,
+       "p95": 407.8106499999999
+      },
+      "red_vuelta": {
+       "media": 833.80125035,
+       "desv": 26.044248418781567,
+       "mediana": 829.2295,
+       "p95": 1103.6490625
+      },
+      "seleccion": {
+       "media": 161.71280029999997,
+       "desv": 2.9907515335357155,
+       "mediana": 158.38150000000002,
+       "p95": 169.65024999999997
+      },
+      "total": {
+       "media": 4198.3236400000005,
+       "desv": 63.78918024832873,
+       "mediana": 4173.0,
+       "p95": 4557.9
+      },
+      "red_ida_y_vuelta": {
+       "media": 1367.8502629,
+       "desv": 26.938317733354644,
+       "mediana": 1361.563,
+       "p95": 1673.0701999999999
+      },
+      "placa": {
+       "media": 2830.4733771,
+       "desv": 50.65452461115113,
+       "mediana": 2805.437,
+       "p95": 2960.9546
+      },
+      "dma_carga": {
+       "media": 172.8359391,
+       "desv": 3.1104399540044887,
+       "mediana": 169.391,
+       "p95": 180.67729999999997
+      },
+      "dma_control": {
+       "media": 249.2985177,
+       "desv": 4.146867640095946,
+       "mediana": 244.037,
+       "p95": 259.32359999999994
+      },
+      "dma_ps_a_pl": {
+       "media": 442.23252560000003,
+       "desv": 7.237050871365584,
+       "mediana": 432.443,
+       "p95": 493.24485
+      },
+      "dma_pl_a_ps": {
+       "media": 256.0443791,
+       "desv": 3.9373339794190825,
+       "mediana": 249.5505,
+       "p95": 268.6969999999999
+      },
+      "dma_descarga": {
+       "media": 27.494430800000004,
+       "desv": 0.6040908922291233,
+       "mediana": 27.027,
+       "p95": 29.508
+      },
+      "ip_pl": {
+       "media": 1.9203549999999996,
+       "desv": 0.00029006704205907267,
+       "mediana": 1.92,
+       "p95": 1.92
+      }
+     },
+     "filas_paquete_a_paquete": 10000,
+     "sincronizacion": {
+      "sincronizaciones": 212,
+      "rtt_min_us": 455.7,
+      "rtt_mediano_us": 902.5,
+      "incertidumbre_max_us": 457.35,
+      "deriva_ppm": 9.170493367689028,
+      "red_ida_negativa": 0,
+      "red_vuelta_negativa": 0
+     }
+    }
+   },
+   "recursos_fpga": {
+    "media": null,
+    "desv": null,
+    "repeticiones": null,
+    "unidad": "recursos",
+    "texto": "LUT 14083 (26.5 %), FF 16281 (15.3 %), DSP 162 (73.6 %), BRAM_18K 52 (18.6 %)",
+    "fuente": "notebooks/Etapa_6/E6_01_prueba_holdout_fpga.ipynb",
+    "fecha": "2026-12-09T01:27:14",
+    "detalle": {
+     "modelo": "A_robusta",
+     "overlay": "ids_A_robusta.bit",
+     "sha256_bit": "76df439d73667464d26eae08f86a11ee799055503e4925f49bcab90a18813f85",
+     "sha256_hwh": "f5332b097fa7f096beb66a61aa9a1e4f7284a549cf1a8294e590aeb21baa33c3",
+     "pynq": "3.0.1",
+     "fclk0_mhz": 100.0,
+     "cpu_mhz": 650.0,
+     "host_placa": "192.168.2.99",
+     "medicion": "Vivado: report_utilization -hierarchical del overlay implementado (fila ids_overlay_wrapper), el mismo bitstream que cargó la placa (sha256); incluye el contador de ciclos y su AXI GPIO (por_bloque)",
+     "informe": "vivado/ids_overlay/utilizacion_jerarquica_A_robusta.rpt",
+     "estado_del_diseno": "Physopt postRoute",
+     "recursos": {
+      "LUT": 14083,
+      "FF": 16281,
+      "DSP": 162,
+      "BRAM_18K": 52
+     },
+     "disponibles": {
+      "LUT": 53200,
+      "FF": 106400,
+      "BRAM_18K": 280,
+      "DSP": 220
+     },
+     "fraccion": {
+      "LUT": 0.26471804511278196,
+      "FF": 0.15301691729323308,
+      "DSP": 0.7363636363636363,
+      "BRAM_18K": 0.18571428571428572
+     },
+     "por_bloque": {
+      "ids_overlay_wrapper": {
+       "LUT": 14083,
+       "FF": 16281,
+       "DSP": 162,
+       "BRAM_18K": 52
+      },
+      "ids_overlay_i": {
+       "LUT": 14083,
+       "FF": 16281,
+       "DSP": 162,
+       "BRAM_18K": 52
+      },
+      "axi_dma_0": {
+       "LUT": 1295,
+       "FF": 1896,
+       "DSP": 0,
+       "BRAM_18K": 4
+      },
+      "axi_gpio_0": {
+       "LUT": 126,
+       "FF": 542,
+       "DSP": 0,
+       "BRAM_18K": 0
+      },
+      "axi_mem_intercon": {
+       "LUT": 954,
+       "FF": 1102,
+       "DSP": 0,
+       "BRAM_18K": 0
+      },
+      "contador_latencia_0": {
+       "LUT": 21,
+       "FF": 98,
+       "DSP": 0,
+       "BRAM_18K": 0
+      },
+      "ids_axi_0": {
+       "LUT": 11138,
+       "FF": 11954,
+       "DSP": 162,
+       "BRAM_18K": 48
+      },
+      "processing_system7_0": {
+       "LUT": 0,
+       "FF": 0,
+       "DSP": 0,
+       "BRAM_18K": 0
+      },
+      "ps7_0_axi_periph": {
+       "LUT": 533,
+       "FF": 656,
+       "DSP": 0,
+       "BRAM_18K": 0
+      },
+      "rst_ps7_0_100M": {
+       "LUT": 17,
+       "FF": 33,
+       "DSP": 0,
+       "BRAM_18K": 0
+      }
+     },
+     "temporizacion": {
+      "reloj": "clk_fpga_0",
+      "periodo_ns": 10.0,
+      "frecuencia_mhz": 100.0,
+      "wns_ns": 0.079,
+      "tns_ns": 0.0,
+      "whs_ns": 0.01,
+      "ths_ns": 0.0,
+      "cumple": true,
+      "frecuencia_maxima_mhz": 100.79629069650238,
+      "estado": "implementado"
+     }
+    }
+   }
+  },
+  "D_estándar": {
+   "test_flotante": {
+    "media": 4.219,
+    "desv": 0.1086226904881706,
+    "repeticiones": 10,
+    "unidad": "%",
+    "texto": null,
+    "fuente": "notebooks/Etapa_3/E3_02_entrenamiento_binario.ipynb",
+    "fecha": "2026-11-25T20:58:55",
+    "bloques": 10,
+    "fpr_pct": {
+     "media": 2.501077479083393,
+     "desv": 0.11437249599184388
+    },
+    "deteccion_media_familias_pct": {
+     "media": 86.69835067008225,
+     "desv": 0.5888021759688755
+    },
+    "deteccion_por_familia_pct": {
+     "DDoS": {
+      "media": 99.99398270022922,
+      "desv": 0.010518688383856554
+     },
+     "DoS": {
+      "media": 100.0,
+      "desv": 0.0
+     },
+     "Mirai": {
+      "media": 100.0,
+      "desv": 0.0
+     },
+     "Recon": {
+      "media": 80.10434713184785,
+      "desv": 0.866860612372496
+     },
+     "Spoofing": {
+      "media": 74.93668835035777,
+      "desv": 1.192599209415273
+     },
+     "Web": {
+      "media": 79.22984893751942,
+      "desv": 1.9630291565824545
+     },
+     "BruteForce": {
+      "media": 72.62358757062148,
+      "desv": 3.939916409612371
+     }
+    },
+    "detalle": {
+     "modelo": "models/E3_02/D_estandar_bce_0c748fd75f/modelo.h5",
+     "sha256_modelo": "c51d8720abe3a52fda52e3319e63203e1d237bcbfff352ab36b24647efe11844",
+     "perdida": "bce",
+     "umbral": 0.5,
+     "particion": "data/particiones/test.feather",
+     "huella_muestras": "93cef52799308c12",
+     "huella_bloques": "669d942a8dd51fc3",
+     "submuestra": null,
+     "decision_provisional": false
+    }
+   },
+   "holdout_flotante": {
+    "media": 0.4795,
+    "desv": 0.02793345266482068,
+    "repeticiones": 10,
+    "unidad": "%",
+    "texto": null,
+    "fuente": "notebooks/Etapa_3/E3_02_entrenamiento_binario.ipynb",
+    "fecha": "2026-11-25T20:58:55",
+    "bloques": 10,
+    "fpr_pct": {
+     "media": 2.5022988416723706,
+     "desv": 0.12267014031854429
+    },
+    "deteccion_media_familias_pct": {
+     "media": 86.69139321953546,
+     "desv": 0.6094548876713451
+    },
+    "deteccion_por_familia_pct": {
+     "DDoS": {
+      "media": 99.99738116425283,
+      "desv": 0.000713387751254278
+     },
+     "DoS": {
+      "media": 99.99517969042793,
+      "desv": 0.0025026153597321973
+     },
+     "Mirai": {
+      "media": 99.99886113431022,
+      "desv": 0.0018337479748710321
+     },
+     "Recon": {
+      "media": 79.00776092391585,
+      "desv": 0.6735862893650528
+     },
+     "Spoofing": {
+      "media": 76.99075893809672,
+      "desv": 0.5065193605578312
+     },
+     "Web": {
+      "media": 78.10348067987267,
+      "desv": 3.8451303702603594
+     },
+     "BruteForce": {
+      "media": 72.74633000587198,
+      "desv": 4.288171476599863
+     }
+    },
+    "detalle": {
+     "modelo": "models/E3_02/D_estandar_bce_0c748fd75f/modelo.h5",
+     "sha256_modelo": "c51d8720abe3a52fda52e3319e63203e1d237bcbfff352ab36b24647efe11844",
+     "perdida": "bce",
+     "umbral": 0.5,
+     "particion": "data/particiones/holdout.feather",
+     "huella_muestras": "0e1f1ff9e1c98531",
+     "huella_bloques": "12efb4b66de92da2",
+     "submuestra": null,
+     "decision_provisional": false
+    }
+   },
+   "test_punto_fijo": {
+    "media": 4.2205,
+    "desv": 0.13855303838041394,
+    "repeticiones": 10,
+    "unidad": "%",
+    "texto": null,
+    "fuente": "notebooks/Etapa_4/E4_01_compresion_destilacion.ipynb",
+    "fecha": "2026-12-01T22:29:53",
+    "bloques": 10,
+    "fpr_pct": {
+     "media": 2.363478315861407,
+     "desv": 0.1119966880766013
+    },
+    "deteccion_media_familias_pct": {
+     "media": 86.35658741212781,
+     "desv": 0.6557851569593354
+    },
+    "deteccion_por_familia_pct": {
+     "DDoS": {
+      "media": 99.9939829264605,
+      "desv": 0.010518472737325526
+     },
+     "DoS": {
+      "media": 99.98738081537208,
+      "desv": 0.020318821623339957
+     },
+     "Mirai": {
+      "media": 99.99439461883408,
+      "desv": 0.01772577163771648
+     },
+     "Recon": {
+      "media": 79.57804432120267,
+      "desv": 0.8462832879734913
+     },
+     "Spoofing": {
+      "media": 74.56648066537743,
+      "desv": 1.3697053108052613
+     },
+     "Web": {
+      "media": 77.97887168094516,
+      "desv": 2.1770967368014777
+     },
+     "BruteForce": {
+      "media": 72.39695685670262,
+      "desv": 4.6248254478185284
+     }
+    },
+    "detalle": {
+     "modelo": "models/E4_01/D_estandar_a32_b10_p0_kd-T1-a0.5_f25c89f09f/modelo.h5",
+     "sha256_modelo": "710e6d1aaec10e8e7f0d6dde1f58f0722012823a0145e255cfb590124d97ff1d",
+     "configuracion": "a32_b10_p0_kd-T1-a0.5",
+     "capas": "D32 → D32+BN → D32",
+     "bits": 10,
+     "poda": 0.0,
+     "entrenamiento": "destilacion",
+     "destilacion": {
+      "temperatura": 1.0,
+      "alpha": 0.5
+     },
+     "entrada": "ap_fixed<13,5>",
+     "costo": {
+      "pesos": 2656,
+      "macs": 2559,
+      "memoria_bits": 26560,
+      "bops": 336364.0
+     },
+     "maestro": "models/E3_02/D_estandar_bce_0c748fd75f/modelo.h5",
+     "sha256_maestro": "c51d8720abe3a52fda52e3319e63203e1d237bcbfff352ab36b24647efe11844",
+     "umbral": 0.5,
+     "logit_umbral": 0.0,
+     "particion": "data/particiones/test.feather",
+     "huella_muestras": "93cef52799308c12",
+     "huella_bloques": "669d942a8dd51fc3",
+     "submuestra": null,
+     "decision_provisional": false
+    }
+   },
+   "holdout_punto_fijo": {
+    "media": 0.493,
+    "desv": 0.034415758664374144,
+    "repeticiones": 10,
+    "unidad": "%",
+    "texto": null,
+    "fuente": "notebooks/Etapa_4/E4_01_compresion_destilacion.ipynb",
+    "fecha": "2026-12-01T22:29:53",
+    "bloques": 10,
+    "fpr_pct": {
+     "media": 2.38028091136242,
+     "desv": 0.08956735643479642
+    },
+    "deteccion_media_familias_pct": {
+     "media": 86.19068858643027,
+     "desv": 0.5931099365433746
+    },
+    "deteccion_por_familia_pct": {
+     "DDoS": {
+      "media": 99.9991172463579,
+      "desv": 0.0004386442846243564
+     },
+     "DoS": {
+      "media": 99.99962920695607,
+      "desv": 0.0005970335216305958
+     },
+     "Mirai": {
+      "media": 100.0,
+      "desv": 0.0
+     },
+     "Recon": {
+      "media": 78.3026878236971,
+      "desv": 0.6538121121070466
+     },
+     "Spoofing": {
+      "media": 76.67009695143165,
+      "desv": 0.5872139328090707
+     },
+     "Web": {
+      "media": 77.37444565871837,
+      "desv": 3.036475102173914
+     },
+     "BruteForce": {
+      "media": 70.98884321785084,
+      "desv": 4.355968068961268
+     }
+    },
+    "detalle": {
+     "modelo": "models/E4_01/D_estandar_a32_b10_p0_kd-T1-a0.5_f25c89f09f/modelo.h5",
+     "sha256_modelo": "710e6d1aaec10e8e7f0d6dde1f58f0722012823a0145e255cfb590124d97ff1d",
+     "configuracion": "a32_b10_p0_kd-T1-a0.5",
+     "capas": "D32 → D32+BN → D32",
+     "bits": 10,
+     "poda": 0.0,
+     "entrenamiento": "destilacion",
+     "destilacion": {
+      "temperatura": 1.0,
+      "alpha": 0.5
+     },
+     "entrada": "ap_fixed<13,5>",
+     "costo": {
+      "pesos": 2656,
+      "macs": 2559,
+      "memoria_bits": 26560,
+      "bops": 336364.0
+     },
+     "maestro": "models/E3_02/D_estandar_bce_0c748fd75f/modelo.h5",
+     "sha256_maestro": "c51d8720abe3a52fda52e3319e63203e1d237bcbfff352ab36b24647efe11844",
+     "umbral": 0.5,
+     "logit_umbral": 0.0,
+     "particion": "data/particiones/holdout.feather",
+     "huella_muestras": "0e1f1ff9e1c98531",
+     "huella_bloques": "12efb4b66de92da2",
+     "submuestra": null,
+     "decision_provisional": false
+    }
+   },
+   "recursos_vitis": {
+    "media": null,
+    "desv": null,
+    "repeticiones": null,
+    "unidad": "recursos",
+    "texto": "LUT 31633 (59.5 %), FF 12615 (11.9 %), DSP 98 (44.5 %), BRAM_18K 48 (17.1 %)",
+    "fuente": "notebooks/Etapa_5/registrar_ip_vitis.py",
+    "fecha": "2026-12-07T02:27:34",
+    "detalle": {
+     "medicion": "síntesis C de Vitis HLS de la función top ids_axi: estimación de recursos del RTL generado",
+     "informe": "vitis/ids_axi/ids_axi_prj_D_estandar/solution1/syn/report/ids_axi_csynth.xml",
+     "recursos": {
+      "LUT": 31633,
+      "FF": 12615,
+      "DSP": 98,
+      "BRAM_18K": 48
+     },
+     "disponibles": {
+      "LUT": 53200,
+      "FF": 106400,
+      "DSP": 220,
+      "BRAM_18K": 280
+     },
+     "fraccion": {
+      "LUT": 0.5946052631578947,
+      "FF": 0.11856203007518797,
+      "DSP": 0.44545454545454544,
+      "BRAM_18K": 0.17142857142857143
+     },
+     "recurso_max": "LUT",
+     "fraccion_max": 0.5946052631578947,
+     "nucleo_myproject": {
+      "BRAM_18K": 48,
+      "DSP": 98,
+      "FF": 12019,
+      "LUT": 30913,
+      "URAM": 0
+     },
+     "ip": "ids_axi (envoltorio AXI-Stream / AXI-Lite / LED) + myproject (hls4ml)",
+     "proyecto": "vitis/ids_axi/ids_axi_prj_D_estandar",
+     "ip_exportado": "vitis/ids_axi/ip/D_estandar",
+     "ip_con_component_xml": true,
+     "firmware": "vitis/hls4ml/D_estandar_prj/firmware",
+     "firmware_igual_a_e5_01": true,
+     "parte": "xc7z020-clg400-1",
+     "periodo_ns": 10.0,
+     "incertidumbre_ns": 1.25,
+     "reloj_estimado_ns": 8.702,
+     "cumple_reloj": true,
+     "simulacion_c": "PASA - 1000 filas, 0 con otro veredicto que QKeras (tolerancia 2)",
+     "cosimulacion": "Pass",
+     "vitis_hls": "2022.2"
+    }
+   },
+   "tiempo_vitis": {
+    "media": 2.27,
+    "desv": null,
+    "repeticiones": null,
+    "unidad": "µs",
+    "texto": "2.23–2.27 µs por paquete (223–227 ciclos a 100 MHz); en lotes de 1000, 1.89 µs por paquete",
+    "fuente": "notebooks/Etapa_5/registrar_ip_vitis.py",
+    "fecha": "2026-12-07T02:27:34",
+    "detalle": {
+     "medicion": "cosimulación RTL (Verilog, xsim) de Vitis HLS: ciclos entre ap_start y ap_done de cada llamada al IP",
+     "informe": "vitis/ids_axi/ids_axi_prj_D_estandar/solution1/sim/report/verilog/result.transaction.rpt",
+     "banco_de_pruebas": "vitis/ids_axi/src/ids_axi_tb.cpp con vitis/hls4ml/D_estandar_prj/tb_data (1000 filas de validación)",
+     "llamadas": [
+      "lote con todas las filas",
+      "una fila",
+      "una fila",
+      "sin paquetes"
+     ],
+     "como_se_obtiene": "Por paquete: ciclos de las llamadas de una sola fila por el período del reloj (la media es el peor). En lote: ciclos de la llamada con 1000 filas, divididos por 1000, por el período; el IP procesa los paquetes uno detrás de otro. Por paquete en lote = suma de las latencias de las capas (io_stream: cada capa espera el vector entero de la anterior) + lectura de las 16 features, umbral y escritura.",
+     "supuestos": "el DMA entrega una palabra por ciclo, sin pausas; no incluye el procesador (preprocesamiento, cuantización, DMA, Python)",
+     "ciclos": {
+      "un_paquete": [
+       227,
+       223
+      ],
+      "lote": 189036,
+      "filas_lote": 1000,
+      "por_paquete_en_lote": 189.036,
+      "sin_paquetes": 35
+     },
+     "tiempo_us": {
+      "un_paquete": {
+       "min": 2.23,
+       "max": 2.27
+      },
+      "por_paquete_en_lote": 1.89036
+     },
+     "paquetes_por_segundo_en_lote": 529000,
+     "capas_ciclos": {
+      "dense_3": 19,
+      "relu_5": 1,
+      "dense_6": 35,
+      "normalize_8": 30,
+      "relu_9": 1,
+      "dense_10": 35,
+      "relu_12": 1,
+      "dense_13": 35
+     },
+     "suma_capas_ciclos": 157,
+     "resto_por_paquete_en_lote_ciclos": 32.036,
+     "ip": "ids_axi (envoltorio AXI-Stream / AXI-Lite / LED) + myproject (hls4ml)",
+     "proyecto": "vitis/ids_axi/ids_axi_prj_D_estandar",
+     "ip_exportado": "vitis/ids_axi/ip/D_estandar",
+     "ip_con_component_xml": true,
+     "firmware": "vitis/hls4ml/D_estandar_prj/firmware",
+     "firmware_igual_a_e5_01": true,
+     "parte": "xc7z020-clg400-1",
+     "periodo_ns": 10.0,
+     "incertidumbre_ns": 1.25,
+     "reloj_estimado_ns": 8.702,
+     "cumple_reloj": true,
+     "simulacion_c": "PASA - 1000 filas, 0 con otro veredicto que QKeras (tolerancia 2)",
+     "cosimulacion": "Pass",
+     "vitis_hls": "2022.2"
+    }
+   },
+   "recursos_vivado": {
+    "media": null,
+    "desv": null,
+    "repeticiones": null,
+    "unidad": "recursos",
+    "texto": "LUT 10854 (20.4 %), FF 11474 (10.8 %), DSP 158 (71.8 %), BRAM_18K 48 (17.1 %)",
+    "fuente": "notebooks/Etapa_5/registrar_overlay_vivado.py",
+    "fecha": "2026-12-09T01:18:54",
+    "detalle": {
+     "medicion": "Vivado: report_utilization -hierarchical sobre el diseño implementado; fila ids_axi_0 (el IP solo)",
+     "informe": "vivado/ids_overlay/utilizacion_jerarquica_D_estandar.rpt",
+     "estado_del_diseno": "Physopt postRoute",
+     "recursos": {
+      "LUT": 10854,
+      "FF": 11474,
+      "DSP": 158,
+      "BRAM_18K": 48
+     },
+     "disponibles": {
+      "LUT": 53200,
+      "FF": 106400,
+      "BRAM_18K": 280,
+      "DSP": 220
+     },
+     "fraccion": {
+      "LUT": 0.20402255639097744,
+      "FF": 0.10783834586466165,
+      "DSP": 0.7181818181818181,
+      "BRAM_18K": 0.17142857142857143
+     },
+     "detalle_ip": {
+      "LUT": 10854,
+      "FF": 11474,
+      "DSP": 158,
+      "BRAM_18K": 48,
+      "LUT_logica": 10840,
+      "LUTRAM": 14,
+      "SRL": 0,
+      "RAMB36": 0,
+      "RAMB18": 48,
+      "modulo": "ids_overlay_ids_axi_0_0"
+     },
+     "overlay_completo": {
+      "LUT": 13789,
+      "FF": 15777,
+      "DSP": 158,
+      "BRAM_18K": 52
+     },
+     "proyecto": "vivado/ids_overlay/vivado_D_estandar",
+     "estrategia_implementacion": "Performance_ExplorePostRoutePhysOpt",
+     "temporizacion": {
+      "reloj": "clk_fpga_0",
+      "periodo_ns": 10.0,
+      "frecuencia_mhz": 100.0,
+      "wns_ns": 0.032,
+      "tns_ns": 0.0,
+      "whs_ns": 0.014,
+      "ths_ns": 0.0,
+      "cumple": true,
+      "frecuencia_maxima_mhz": 100.32102728731942,
+      "estado": "implementado"
+     },
+     "bitstream": "vivado/ids_overlay/vivado_D_estandar/vivado_D_estandar.runs/impl_1/ids_overlay_wrapper.bit",
+     "sha256_bit": "bc0d4fc644e041f0678a5903989ff184c0304af352951263cb812208ea80062f",
+     "bit_placa": "embebido/ids_overlay/ids_D_estandar.bit",
+     "bit_placa_igual_al_implementado": true,
+     "vivado": "2022.2"
+    }
+   },
+   "tiempo_vivado": {
+    "media": 2.27,
+    "desv": null,
+    "repeticiones": null,
+    "unidad": "µs",
+    "texto": "2.23–2.27 µs por paquete a 100 MHz, reloj cumplido tras la implementación (WNS +0.032 ns, WHS +0.014 ns); en lotes de 1000, 1.89 µs por paquete",
+    "fuente": "notebooks/Etapa_5/registrar_overlay_vivado.py",
+    "fecha": "2026-12-09T01:18:54",
+    "detalle": {
+     "medicion": "ciclos de la cosimulación de Vitis HLS (celda tiempo_vitis) por el período del reloj del PL que cumple la implementación de Vivado",
+     "informe": "vivado/ids_overlay/vivado_D_estandar/vivado_D_estandar.runs/impl_1/ids_overlay_wrapper_timing_summary_postroute_physopted.rpt",
+     "ciclos": {
+      "un_paquete": [
+       227,
+       223
+      ],
+      "lote": 189036,
+      "filas_lote": 1000,
+      "por_paquete_en_lote": 189.036,
+      "sin_paquetes": 35
+     },
+     "periodo_ns": 10.0,
+     "tiempo_us": {
+      "un_paquete": {
+       "min": 2.23,
+       "max": 2.27
+      },
+      "por_paquete_en_lote": 1.89036
+     },
+     "frecuencia_maxima_mhz": 100.32102728731942,
+     "tiempo_a_frecuencia_maxima_us": {
+      "un_paquete_max": 2.262736,
+      "por_paquete_en_lote": 1.8843108480000001
+     },
+     "nota": "el overlay corre a la frecuencia del reloj del PL, no a la máxima",
+     "proyecto": "vivado/ids_overlay/vivado_D_estandar",
+     "estrategia_implementacion": "Performance_ExplorePostRoutePhysOpt",
+     "temporizacion": {
+      "reloj": "clk_fpga_0",
+      "periodo_ns": 10.0,
+      "frecuencia_mhz": 100.0,
+      "wns_ns": 0.032,
+      "tns_ns": 0.0,
+      "whs_ns": 0.014,
+      "ths_ns": 0.0,
+      "cumple": true,
+      "frecuencia_maxima_mhz": 100.32102728731942,
+      "estado": "implementado"
+     },
+     "bitstream": "vivado/ids_overlay/vivado_D_estandar/vivado_D_estandar.runs/impl_1/ids_overlay_wrapper.bit",
+     "sha256_bit": "bc0d4fc644e041f0678a5903989ff184c0304af352951263cb812208ea80062f",
+     "bit_placa": "embebido/ids_overlay/ids_D_estandar.bit",
+     "bit_placa_igual_al_implementado": true,
+     "vivado": "2022.2"
+    }
+   },
+   "holdout_fpga": {
+    "media": 0.49349999999999994,
+    "desv": 0.03366914182320528,
+    "repeticiones": 10,
+    "unidad": "%",
+    "texto": null,
+    "fuente": "notebooks/Etapa_6/E6_01_prueba_holdout_fpga.ipynb",
+    "fecha": "2026-12-09T01:27:14",
+    "bloques": null,
+    "detalle": {
+     "modelo": "D_estandar",
+     "overlay": "ids_D_estandar.bit",
+     "sha256_bit": "bc0d4fc644e041f0678a5903989ff184c0304af352951263cb812208ea80062f",
+     "sha256_hwh": "d9f4fbdbf6491878069c3386ce829092620636873c3432c243c9feb66d358dda",
+     "pynq": "3.0.1",
+     "fclk0_mhz": 100.0,
+     "cpu_mhz": 650.0,
+     "host_placa": "192.168.2.99",
+     "particion": "data/particiones/holdout.feather",
+     "huella_muestras": "0e1f1ff9e1c98531",
+     "medicion": "veredicto (bit 16) de la palabra que devuelve el IP en la placa, modo lote",
+     "umbral_logit": 0.0,
+     "entrada": "ap_fixed<13,5,AP_RND_CONV,AP_SAT>",
+     "salida": "ap_fixed<16,10,AP_TRN,AP_SAT>",
+     "punto_fijo_e4_01_por_repeticion": [
+      0.515,
+      0.51,
+      0.5,
+      0.445,
+      0.55,
+      0.52,
+      0.505,
+      0.475,
+      0.445,
+      0.465
+     ],
+     "verificacion": {
+      "paquete_a_paquete_igual_a_lote": true,
+      "palabras_iguales": 10000,
+      "palabras_comparadas": 10000,
+      "saturados": 0,
+      "delta_filas_por_repeticion": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0
+      ],
+      "delta_filas_max": 1,
+      "delta_error_pp": 0.0004999999999999782,
+      "dentro_de_tolerancia": true,
+      "filas_esperadas_firmware_vs_qkeras": 1.7992322418990638,
+      "sha256_overlay_verificado": true,
+      "ok": true
+     },
+     "fpr_y_familias": "no medidas: hacen falta los 10 bloques, que cubren el holdout entero"
+    }
+   },
+   "tiempo_fpga": {
+    "media": 1.8804400000000001,
+    "desv": 0.00026157641755752476,
+    "repeticiones": 10,
+    "unidad": "µs",
+    "texto": "1.88 ± 0.00 µs por paquete (188–216 ciclos a 100 MHz, contados en el PL); en lotes de 20,000, 1.89 µs por paquete; con el DMA lanzado y esperado desde el ARM, 698 µs por paquete",
+    "fuente": "notebooks/Etapa_6/E6_01_prueba_holdout_fpga.ipynb",
+    "fecha": "2026-12-09T01:27:14",
+    "detalle": {
+     "modelo": "D_estandar",
+     "overlay": "ids_D_estandar.bit",
+     "sha256_bit": "bc0d4fc644e041f0678a5903989ff184c0304af352951263cb812208ea80062f",
+     "sha256_hwh": "d9f4fbdbf6491878069c3386ce829092620636873c3432c243c9feb66d358dda",
+     "pynq": "3.0.1",
+     "fclk0_mhz": 100.0,
+     "cpu_mhz": 650.0,
+     "host_placa": "192.168.2.99",
+     "medicion": "contador de ciclos en el PL (vivado/ids_overlay/rtl/contador_latencia.v, leído por axi_gpio_0): ciclos de FCLK0 desde que el IP acepta la primera palabra de la transferencia hasta que el canal S2MM del DMA acepta su último resultado, divididos por la frecuencia de FCLK0. Un paquete por petición (modo paquete a paquete); media ± desviación de las medias de las 10 repeticiones (1,000 paquetes cada una)",
+     "por_repeticion_us": [
+      1.8802699999999999,
+      1.8805399999999999,
+      1.8802699999999999,
+      1.8805399999999999,
+      1.88,
+      1.88032,
+      1.88083,
+      1.88055,
+      1.8802699999999999,
+      1.8808099999999999
+     ],
+     "contador_pl": {
+      "fclk0_mhz": 100.0,
+      "medicion": "ciclos de FCLK0 desde que el IP acepta la primera palabra de la transferencia hasta que el canal S2MM del DMA acepta su último resultado (vivado/ids_overlay/rtl/contador_latencia.v, leído por axi_gpio_0)",
+      "un_paquete": {
+       "ciclos_media": 188.044,
+       "ciclos_mediana": 188.0,
+       "ciclos_min": 188,
+       "ciclos_max": 216,
+       "us_por_repeticion": [
+        1.8802699999999999,
+        1.8805399999999999,
+        1.8802699999999999,
+        1.8805399999999999,
+        1.88,
+        1.88032,
+        1.88083,
+        1.88055,
+        1.8802699999999999,
+        1.8808099999999999
+       ]
+      },
+      "lote": {
+       "filas": 20000,
+       "ciclos_por_paquete_por_repeticion": [
+        188.99995,
+        188.99995,
+        188.99995,
+        188.99995,
+        188.99995,
+        188.99995,
+        188.99995,
+        188.99995,
+        188.99995,
+        188.99995
+       ],
+       "us_por_paquete_por_repeticion": [
+        1.8899994999999998,
+        1.8899994999999998,
+        1.8899994999999998,
+        1.8899994999999998,
+        1.8899994999999998,
+        1.8899994999999998,
+        1.8899994999999998,
+        1.8899994999999998,
+        1.8899994999999998,
+        1.8899994999999998
+       ],
+       "ciclos_primer_resultado": [
+        188,
+        188,
+        188,
+        188,
+        188,
+        188,
+        188,
+        188,
+        188,
+        188
+       ]
+      },
+      "cosimulacion_vitis_hls": {
+       "medicion": "ciclos entre ap_start y ap_done",
+       "un_paquete": [
+        227,
+        223
+       ],
+       "por_paquete_en_lote": 189.036,
+       "filas_lote": 1000
+      },
+      "transferencias_medidas": 10010
+     },
+     "lote_us": {
+      "media": 1.8899994999999996,
+      "desv": 2.340555645717801e-16,
+      "por_repeticion": [
+       1.8899994999999998,
+       1.8899994999999998,
+       1.8899994999999998,
+       1.8899994999999998,
+       1.8899994999999998,
+       1.8899994999999998,
+       1.8899994999999998,
+       1.8899994999999998,
+       1.8899994999999998,
+       1.8899994999999998
+      ],
+      "filas_por_lote": 20000
+     },
+     "dma_desde_el_arm_us": {
+      "medicion": "canales MM2S + S2MM del AXI DMA (etapas ps_a_pl y pl_a_ps de ids_driver.ETAPAS_DMA), medidos con time.perf_counter_ns en el ARM: el IP más lanzar y esperar cada canal desde Python; sin las copias a y desde los búferes contiguos ni los registros AXI-Lite",
+      "un_paquete": {
+       "media": 697.9953192999999,
+       "desv": 8.540508718910104,
+       "por_repeticion": [
+        700.513194,
+        699.664747,
+        706.181392,
+        688.646762,
+        694.3779999999999,
+        693.74717,
+        686.892349,
+        690.581861,
+        711.996029,
+        707.3516890000001
+       ],
+       "mediana": 682.24,
+       "p95": 757.13265
+      },
+      "lote_por_paquete": {
+       "media": 1.92684827,
+       "desv": 0.0014404834925583756
+      }
+     },
+     "lote_por_paquete_us": {
+      "red_ida": {
+       "media": 12.9513517775,
+       "desv": 0.2112557698649033
+      },
+      "preprocesamiento": {
+       "media": 19.587278430000005,
+       "desv": 0.07237785841273918
+      },
+      "ps_a_pl": {
+       "media": 2.5213750200000002,
+       "desv": 0.007370631550816217
+      },
+      "pl_a_ps": {
+       "media": 0.03326190999999999,
+       "desv": 0.0011942866491945917
+      },
+      "respuesta": {
+       "media": 0.048525035,
+       "desv": 0.0012392113733361053
+      },
+      "red_vuelta": {
+       "media": 0.39991082749999995,
+       "desv": 0.014766146506529215
+      },
+      "seleccion": {
+       "media": 1.3651183650000003,
+       "desv": 0.004617595905281499
+      },
+      "total": {
+       "media": 35.541703,
+       "desv": 0.1456467130727257
+      },
+      "red_ida_y_vuelta": {
+       "media": 13.351262604999999,
+       "desv": 0.21332971267815745
+      },
+      "placa": {
+       "media": 22.190440395000003,
+       "desv": 0.07150725373104666
+      },
+      "dma_carga": {
+       "media": 0.5933827500000001,
+       "desv": 0.007408973069116162
+      },
+      "dma_control": {
+       "media": 0.015973905,
+       "desv": 0.00010806408194009542
+      },
+      "dma_ps_a_pl": {
+       "media": 1.9120183650000002,
+       "desv": 0.000725876392159431
+      },
+      "dma_pl_a_ps": {
+       "media": 0.014829904999999999,
+       "desv": 0.0011721487515693372
+      },
+      "dma_descarga": {
+       "media": 0.018432005,
+       "desv": 0.00010023377798925805
+      },
+      "ip_pl": {
+       "media": 1.8899994999999996,
+       "desv": 2.340555645717801e-16
+      }
+     },
+     "paquete_us": {
+      "red_ida": {
+       "media": 523.6463854,
+       "desv": 19.185207332608435,
+       "mediana": 510.05987500000003,
+       "p95": 622.3351625
+      },
+      "preprocesamiento": {
+       "media": 1319.2514488000002,
+       "desv": 19.2388112073634,
+       "mediana": 1287.443,
+       "p95": 1411.7052999999999
+      },
+      "ps_a_pl": {
+       "media": 860.2948637,
+       "desv": 10.583546085456772,
+       "mediana": 841.852,
+       "p95": 918.3624999999998
+      },
+      "pl_a_ps": {
+       "media": 283.4104777,
+       "desv": 3.931577662738033,
+       "mediana": 276.474,
+       "p95": 296.36544999999995
+      },
+      "respuesta": {
+       "media": 369.25449089999995,
+       "desv": 4.709033872403522,
+       "mediana": 360.797,
+       "p95": 412.8379
+      },
+      "red_vuelta": {
+       "media": 764.2485135000001,
+       "desv": 51.41428021289232,
+       "mediana": 743.9858750000001,
+       "p95": 1028.7703624999997
+      },
+      "seleccion": {
+       "media": 160.8405488,
+       "desv": 2.4164437186498664,
+       "mediana": 157.219,
+       "p95": 168.63009999999994
+      },
+      "total": {
+       "media": 4120.10618,
+       "desv": 80.66783655556358,
+       "mediana": 4083.1499999999996,
+       "p95": 4480.514999999999
+      },
+      "red_ida_y_vuelta": {
+       "media": 1287.8948988999998,
+       "desv": 68.07831177526107,
+       "mediana": 1262.135,
+       "p95": 1603.9077499999994
+      },
+      "placa": {
+       "media": 2832.2112810999997,
+       "desv": 38.095996810050615,
+       "mediana": 2798.6275,
+       "p95": 2973.86745
+      },
+      "dma_carga": {
+       "media": 171.21258139999998,
+       "desv": 2.2723296599370473,
+       "mediana": 167.704,
+       "p95": 178.83729999999997
+      },
+      "dma_control": {
+       "media": 247.224357,
+       "desv": 2.9539027980935826,
+       "mediana": 242.357,
+       "p95": 256.96244999999993
+      },
+      "dma_ps_a_pl": {
+       "media": 441.8579253,
+       "desv": 5.413756912662506,
+       "mediana": 432.6095,
+       "p95": 495.20244999999994
+      },
+      "dma_pl_a_ps": {
+       "media": 256.137394,
+       "desv": 3.3825236310650686,
+       "mediana": 250.111,
+       "p95": 265.61805
+      },
+      "dma_descarga": {
+       "media": 27.2730837,
+       "desv": 0.5972234399811351,
+       "mediana": 26.677,
+       "p95": 29.089
+      },
+      "ip_pl": {
+       "media": 1.8804400000000001,
+       "desv": 0.00026157641755752476,
+       "mediana": 1.88,
+       "p95": 1.88
+      }
+     },
+     "filas_paquete_a_paquete": 10000,
+     "sincronizacion": {
+      "sincronizaciones": 212,
+      "rtt_min_us": 433.2,
+      "rtt_mediano_us": 841.4,
+      "incertidumbre_max_us": 438.25,
+      "deriva_ppm": 8.559322130743329,
+      "red_ida_negativa": 0,
+      "red_vuelta_negativa": 0
+     }
+    }
+   },
+   "recursos_fpga": {
+    "media": null,
+    "desv": null,
+    "repeticiones": null,
+    "unidad": "recursos",
+    "texto": "LUT 13789 (25.9 %), FF 15777 (14.8 %), DSP 158 (71.8 %), BRAM_18K 52 (18.6 %)",
+    "fuente": "notebooks/Etapa_6/E6_01_prueba_holdout_fpga.ipynb",
+    "fecha": "2026-12-09T01:27:14",
+    "detalle": {
+     "modelo": "D_estandar",
+     "overlay": "ids_D_estandar.bit",
+     "sha256_bit": "bc0d4fc644e041f0678a5903989ff184c0304af352951263cb812208ea80062f",
+     "sha256_hwh": "d9f4fbdbf6491878069c3386ce829092620636873c3432c243c9feb66d358dda",
+     "pynq": "3.0.1",
+     "fclk0_mhz": 100.0,
+     "cpu_mhz": 650.0,
+     "host_placa": "192.168.2.99",
+     "medicion": "Vivado: report_utilization -hierarchical del overlay implementado (fila ids_overlay_wrapper), el mismo bitstream que cargó la placa (sha256); incluye el contador de ciclos y su AXI GPIO (por_bloque)",
+     "informe": "vivado/ids_overlay/utilizacion_jerarquica_D_estandar.rpt",
+     "estado_del_diseno": "Physopt postRoute",
+     "recursos": {
+      "LUT": 13789,
+      "FF": 15777,
+      "DSP": 158,
+      "BRAM_18K": 52
+     },
+     "disponibles": {
+      "LUT": 53200,
+      "FF": 106400,
+      "BRAM_18K": 280,
+      "DSP": 220
+     },
+     "fraccion": {
+      "LUT": 0.25919172932330825,
+      "FF": 0.14828007518796993,
+      "DSP": 0.7181818181818181,
+      "BRAM_18K": 0.18571428571428572
+     },
+     "por_bloque": {
+      "ids_overlay_wrapper": {
+       "LUT": 13789,
+       "FF": 15777,
+       "DSP": 158,
+       "BRAM_18K": 52
+      },
+      "ids_overlay_i": {
+       "LUT": 13789,
+       "FF": 15777,
+       "DSP": 158,
+       "BRAM_18K": 52
+      },
+      "axi_dma_0": {
+       "LUT": 1283,
+       "FF": 1872,
+       "DSP": 0,
+       "BRAM_18K": 4
+      },
+      "axi_gpio_0": {
+       "LUT": 126,
+       "FF": 542,
+       "DSP": 0,
+       "BRAM_18K": 0
+      },
+      "axi_mem_intercon": {
+       "LUT": 955,
+       "FF": 1102,
+       "DSP": 0,
+       "BRAM_18K": 0
+      },
+      "contador_latencia_0": {
+       "LUT": 22,
+       "FF": 98,
+       "DSP": 0,
+       "BRAM_18K": 0
+      },
+      "ids_axi_0": {
+       "LUT": 10854,
+       "FF": 11474,
+       "DSP": 158,
+       "BRAM_18K": 48
+      },
+      "processing_system7_0": {
+       "LUT": 0,
+       "FF": 0,
+       "DSP": 0,
+       "BRAM_18K": 0
+      },
+      "ps7_0_axi_periph": {
+       "LUT": 533,
+       "FF": 656,
+       "DSP": 0,
+       "BRAM_18K": 0
+      },
+      "rst_ps7_0_100M": {
+       "LUT": 17,
+       "FF": 33,
+       "DSP": 0,
+       "BRAM_18K": 0
+      }
+     },
+     "temporizacion": {
+      "reloj": "clk_fpga_0",
+      "periodo_ns": 10.0,
+      "frecuencia_mhz": 100.0,
+      "wns_ns": 0.032,
+      "tns_ns": 0.0,
+      "whs_ns": 0.014,
+      "ths_ns": 0.0,
+      "cumple": true,
+      "frecuencia_maxima_mhz": 100.32102728731942,
+      "estado": "implementado"
+     }
+    }
+   }
+  },
+  "D_robusta": {
+   "test_flotante": {
+    "media": 4.167,
+    "desv": 0.11496859474559917,
+    "repeticiones": 10,
+    "unidad": "%",
+    "texto": null,
+    "fuente": "notebooks/Etapa_3/E3_02_entrenamiento_binario.ipynb",
+    "fecha": "2026-11-25T20:58:55",
+    "bloques": 10,
+    "fpr_pct": {
+     "media": 2.3371714018647793,
+     "desv": 0.11376552673913076
+    },
+    "deteccion_media_familias_pct": {
+     "media": 86.47489274934505,
+     "desv": 0.7559622542663336
+    },
+    "deteccion_por_familia_pct": {
+     "DDoS": {
+      "media": 99.99548736455287,
+      "desv": 0.007266033454132701
+     },
+     "DoS": {
+      "media": 99.99158426219849,
+      "desv": 0.01774193358656219
+     },
+     "Mirai": {
+      "media": 100.0,
+      "desv": 0.0
+     },
+     "Recon": {
+      "media": 79.90156191962873,
+      "desv": 0.9422980227770811
+     },
+     "Spoofing": {
+      "media": 74.88631062350944,
+      "desv": 1.3288717920545352
+     },
+     "Web": {
+      "media": 79.6784139609906,
+      "desv": 2.4070107705422004
+     },
+     "BruteForce": {
+      "media": 70.87089111453517,
+      "desv": 4.925682174941911
+     }
+    },
+    "detalle": {
+     "modelo": "models/E3_02/D_robusta_bce_e9c050d61e/modelo.h5",
+     "sha256_modelo": "b35eff7c69c90f7f54cd0fe4a292cfe80789a23bf47e6b47fb907d8d143470bd",
+     "perdida": "bce",
+     "umbral": 0.5,
+     "particion": "data/particiones/test.feather",
+     "huella_muestras": "93cef52799308c12",
+     "huella_bloques": "669d942a8dd51fc3",
+     "submuestra": null,
+     "decision_provisional": false
+    }
+   },
+   "holdout_flotante": {
+    "media": 0.4884999999999999,
+    "desv": 0.02415804443888434,
+    "repeticiones": 10,
+    "unidad": "%",
+    "texto": null,
+    "fuente": "notebooks/Etapa_3/E3_02_entrenamiento_binario.ipynb",
+    "fecha": "2026-11-25T20:58:55",
+    "bloques": 10,
+    "fpr_pct": {
+     "media": 2.3848333185757467,
+     "desv": 0.0633021666202167
+    },
+    "deteccion_media_familias_pct": {
+     "media": 86.36910481265721,
+     "desv": 0.6180946906685161
+    },
+    "deteccion_por_familia_pct": {
+     "DDoS": {
+      "media": 99.99826391824126,
+      "desv": 0.0008141536764724385
+     },
+     "DoS": {
+      "media": 99.99728082860508,
+      "desv": 0.00200147008789706
+     },
+     "Mirai": {
+      "media": 99.99924072738207,
+      "desv": 0.0016006872265432862
+     },
+     "Recon": {
+      "media": 78.65804724355718,
+      "desv": 0.787073747311148
+     },
+     "Spoofing": {
+      "media": 76.98253652132158,
+      "desv": 0.5421364712183363
+     },
+     "Web": {
+      "media": 78.50444195976928,
+      "desv": 3.596436377287764
+     },
+     "BruteForce": {
+      "media": 70.44392248972402,
+      "desv": 3.4635965327717795
+     }
+    },
+    "detalle": {
+     "modelo": "models/E3_02/D_robusta_bce_e9c050d61e/modelo.h5",
+     "sha256_modelo": "b35eff7c69c90f7f54cd0fe4a292cfe80789a23bf47e6b47fb907d8d143470bd",
+     "perdida": "bce",
+     "umbral": 0.5,
+     "particion": "data/particiones/holdout.feather",
+     "huella_muestras": "0e1f1ff9e1c98531",
+     "huella_bloques": "12efb4b66de92da2",
+     "submuestra": null,
+     "decision_provisional": false
+    }
+   },
+   "test_punto_fijo": {
+    "media": 4.287000000000001,
+    "desv": 0.13034569421350303,
+    "repeticiones": 10,
+    "unidad": "%",
+    "texto": null,
+    "fuente": "notebooks/Etapa_4/E4_01_compresion_destilacion.ipynb",
+    "fecha": "2026-12-01T22:29:53",
+    "bloques": 10,
+    "fpr_pct": {
+     "media": 2.3810139381866184,
+     "desv": 0.17827585216003533
+    },
+    "deteccion_media_familias_pct": {
+     "media": 86.33838055597168,
+     "desv": 0.5362675679726437
+    },
+    "deteccion_por_familia_pct": {
+     "DDoS": {
+      "media": 99.99398315275985,
+      "desv": 0.007767716459160558
+     },
+     "DoS": {
+      "media": 100.0,
+      "desv": 0.0
+     },
+     "Mirai": {
+      "media": 100.0,
+      "desv": 0.0
+     },
+     "Recon": {
+      "media": 79.01729971572053,
+      "desv": 0.8614875717639499
+     },
+     "Spoofing": {
+      "media": 74.86950382943061,
+      "desv": 1.226327742785625
+     },
+     "Web": {
+      "media": 79.17014478505675,
+      "desv": 2.454538476687345
+     },
+     "BruteForce": {
+      "media": 71.31773240883409,
+      "desv": 4.09678515974811
+     }
+    },
+    "detalle": {
+     "modelo": "models/E4_01/D_robusta_a32_b10_p0_kd-T1-a0.5_f99367e860/modelo.h5",
+     "sha256_modelo": "26d329ec61fdf838e5cc8dbda6b065297e5eac83999c32cab709731fa2dc38e5",
+     "configuracion": "a32_b10_p0_kd-T1-a0.5",
+     "capas": "D32 → D32+BN → D32",
+     "bits": 10,
+     "poda": 0.0,
+     "entrenamiento": "destilacion",
+     "destilacion": {
+      "temperatura": 1.0,
+      "alpha": 0.5
+     },
+     "entrada": "ap_fixed<11,4>",
+     "costo": {
+      "pesos": 2658,
+      "macs": 2561,
+      "memoria_bits": 26580,
+      "bops": 325840.0
+     },
+     "maestro": "models/E3_02/D_robusta_bce_e9c050d61e/modelo.h5",
+     "sha256_maestro": "b35eff7c69c90f7f54cd0fe4a292cfe80789a23bf47e6b47fb907d8d143470bd",
+     "umbral": 0.5,
+     "logit_umbral": 0.0,
+     "particion": "data/particiones/test.feather",
+     "huella_muestras": "93cef52799308c12",
+     "huella_bloques": "669d942a8dd51fc3",
+     "submuestra": null,
+     "decision_provisional": false
+    }
+   },
+   "holdout_punto_fijo": {
+    "media": 0.487,
+    "desv": 0.02485513584307634,
+    "repeticiones": 10,
+    "unidad": "%",
+    "texto": null,
+    "fuente": "notebooks/Etapa_4/E4_01_compresion_destilacion.ipynb",
+    "fecha": "2026-12-01T22:29:53",
+    "bloques": 10,
+    "fpr_pct": {
+     "media": 2.441290415518959,
+     "desv": 0.1153122016828073
+    },
+    "deteccion_media_familias_pct": {
+     "media": 86.33967808047419,
+     "desv": 0.646842251380232
+    },
+    "deteccion_por_familia_pct": {
+     "DDoS": {
+      "media": 99.99905839608623,
+      "desv": 0.0006326209194352339
+     },
+     "DoS": {
+      "media": 99.99814602408651,
+      "desv": 0.0012011660743961434
+     },
+     "Mirai": {
+      "media": 99.99962034927867,
+      "desv": 0.0012005609947495046
+     },
+     "Recon": {
+      "media": 77.90509645022703,
+      "desv": 0.7586034868002814
+     },
+     "Spoofing": {
+      "media": 77.07091957896742,
+      "desv": 0.6839118479121733
+     },
+     "Web": {
+      "media": 77.65622696255944,
+      "desv": 3.2857403724338594
+     },
+     "BruteForce": {
+      "media": 71.74867880211391,
+      "desv": 3.0554530072369963
+     }
+    },
+    "detalle": {
+     "modelo": "models/E4_01/D_robusta_a32_b10_p0_kd-T1-a0.5_f99367e860/modelo.h5",
+     "sha256_modelo": "26d329ec61fdf838e5cc8dbda6b065297e5eac83999c32cab709731fa2dc38e5",
+     "configuracion": "a32_b10_p0_kd-T1-a0.5",
+     "capas": "D32 → D32+BN → D32",
+     "bits": 10,
+     "poda": 0.0,
+     "entrenamiento": "destilacion",
+     "destilacion": {
+      "temperatura": 1.0,
+      "alpha": 0.5
+     },
+     "entrada": "ap_fixed<11,4>",
+     "costo": {
+      "pesos": 2658,
+      "macs": 2561,
+      "memoria_bits": 26580,
+      "bops": 325840.0
+     },
+     "maestro": "models/E3_02/D_robusta_bce_e9c050d61e/modelo.h5",
+     "sha256_maestro": "b35eff7c69c90f7f54cd0fe4a292cfe80789a23bf47e6b47fb907d8d143470bd",
+     "umbral": 0.5,
+     "logit_umbral": 0.0,
+     "particion": "data/particiones/holdout.feather",
+     "huella_muestras": "0e1f1ff9e1c98531",
+     "huella_bloques": "12efb4b66de92da2",
+     "submuestra": null,
+     "decision_provisional": false
+    }
+   },
+   "recursos_vitis": {
+    "media": null,
+    "desv": null,
+    "repeticiones": null,
+    "unidad": "recursos",
+    "texto": "LUT 31587 (59.4 %), FF 12476 (11.7 %), DSP 98 (44.5 %), BRAM_18K 48 (17.1 %)",
+    "fuente": "notebooks/Etapa_5/registrar_ip_vitis.py",
+    "fecha": "2026-12-07T02:27:34",
+    "detalle": {
+     "medicion": "síntesis C de Vitis HLS de la función top ids_axi: estimación de recursos del RTL generado",
+     "informe": "vitis/ids_axi/ids_axi_prj_D_robusta/solution1/syn/report/ids_axi_csynth.xml",
+     "recursos": {
+      "LUT": 31587,
+      "FF": 12476,
+      "DSP": 98,
+      "BRAM_18K": 48
+     },
+     "disponibles": {
+      "LUT": 53200,
+      "FF": 106400,
+      "DSP": 220,
+      "BRAM_18K": 280
+     },
+     "fraccion": {
+      "LUT": 0.5937406015037594,
+      "FF": 0.11725563909774436,
+      "DSP": 0.44545454545454544,
+      "BRAM_18K": 0.17142857142857143
+     },
+     "recurso_max": "LUT",
+     "fraccion_max": 0.5937406015037594,
+     "nucleo_myproject": {
+      "BRAM_18K": 48,
+      "DSP": 98,
+      "FF": 11912,
+      "LUT": 30868,
+      "URAM": 0
+     },
+     "ip": "ids_axi (envoltorio AXI-Stream / AXI-Lite / LED) + myproject (hls4ml)",
+     "proyecto": "vitis/ids_axi/ids_axi_prj_D_robusta",
+     "ip_exportado": "vitis/ids_axi/ip/D_robusta",
+     "ip_con_component_xml": true,
+     "firmware": "vitis/hls4ml/D_robusta_prj/firmware",
+     "firmware_igual_a_e5_01": true,
+     "parte": "xc7z020-clg400-1",
+     "periodo_ns": 10.0,
+     "incertidumbre_ns": 1.25,
+     "reloj_estimado_ns": 8.702,
+     "cumple_reloj": true,
+     "simulacion_c": "PASA - 1000 filas, 0 con otro veredicto que QKeras (tolerancia 2)",
+     "cosimulacion": "Pass",
+     "vitis_hls": "2022.2"
+    }
+   },
+   "tiempo_vitis": {
+    "media": 2.27,
+    "desv": null,
+    "repeticiones": null,
+    "unidad": "µs",
+    "texto": "2.23–2.27 µs por paquete (223–227 ciclos a 100 MHz); en lotes de 1000, 1.91 µs por paquete",
+    "fuente": "notebooks/Etapa_5/registrar_ip_vitis.py",
+    "fecha": "2026-12-07T02:27:34",
+    "detalle": {
+     "medicion": "cosimulación RTL (Verilog, xsim) de Vitis HLS: ciclos entre ap_start y ap_done de cada llamada al IP",
+     "informe": "vitis/ids_axi/ids_axi_prj_D_robusta/solution1/sim/report/verilog/result.transaction.rpt",
+     "banco_de_pruebas": "vitis/ids_axi/src/ids_axi_tb.cpp con vitis/hls4ml/D_robusta_prj/tb_data (1000 filas de validación)",
+     "llamadas": [
+      "lote con todas las filas",
+      "una fila",
+      "una fila",
+      "sin paquetes"
+     ],
+     "como_se_obtiene": "Por paquete: ciclos de las llamadas de una sola fila por el período del reloj (la media es el peor). En lote: ciclos de la llamada con 1000 filas, divididos por 1000, por el período; el IP procesa los paquetes uno detrás de otro. Por paquete en lote = suma de las latencias de las capas (io_stream: cada capa espera el vector entero de la anterior) + lectura de las 16 features, umbral y escritura.",
+     "supuestos": "el DMA entrega una palabra por ciclo, sin pausas; no incluye el procesador (preprocesamiento, cuantización, DMA, Python)",
+     "ciclos": {
+      "un_paquete": [
+       227,
+       223
+      ],
+      "lote": 191036,
+      "filas_lote": 1000,
+      "por_paquete_en_lote": 191.036,
+      "sin_paquetes": 35
+     },
+     "tiempo_us": {
+      "un_paquete": {
+       "min": 2.23,
+       "max": 2.27
+      },
+      "por_paquete_en_lote": 1.91036
+     },
+     "paquetes_por_segundo_en_lote": 523462,
+     "capas_ciclos": {
+      "dense_3": 19,
+      "relu_5": 1,
+      "dense_6": 35,
+      "normalize_8": 32,
+      "relu_9": 1,
+      "dense_10": 35,
+      "relu_12": 1,
+      "dense_13": 35
+     },
+     "suma_capas_ciclos": 159,
+     "resto_por_paquete_en_lote_ciclos": 32.036,
+     "ip": "ids_axi (envoltorio AXI-Stream / AXI-Lite / LED) + myproject (hls4ml)",
+     "proyecto": "vitis/ids_axi/ids_axi_prj_D_robusta",
+     "ip_exportado": "vitis/ids_axi/ip/D_robusta",
+     "ip_con_component_xml": true,
+     "firmware": "vitis/hls4ml/D_robusta_prj/firmware",
+     "firmware_igual_a_e5_01": true,
+     "parte": "xc7z020-clg400-1",
+     "periodo_ns": 10.0,
+     "incertidumbre_ns": 1.25,
+     "reloj_estimado_ns": 8.702,
+     "cumple_reloj": true,
+     "simulacion_c": "PASA - 1000 filas, 0 con otro veredicto que QKeras (tolerancia 2)",
+     "cosimulacion": "Pass",
+     "vitis_hls": "2022.2"
+    }
+   },
+   "recursos_vivado": {
+    "media": null,
+    "desv": null,
+    "repeticiones": null,
+    "unidad": "recursos",
+    "texto": "LUT 9839 (18.5 %), FF 10666 (10.0 %), DSP 160 (72.7 %), BRAM_18K 48 (17.1 %)",
+    "fuente": "notebooks/Etapa_5/registrar_overlay_vivado.py",
+    "fecha": "2026-12-09T01:18:54",
+    "detalle": {
+     "medicion": "Vivado: report_utilization -hierarchical sobre el diseño implementado; fila ids_axi_0 (el IP solo)",
+     "informe": "vivado/ids_overlay/utilizacion_jerarquica_D_robusta.rpt",
+     "estado_del_diseno": "Physopt postRoute",
+     "recursos": {
+      "LUT": 9839,
+      "FF": 10666,
+      "DSP": 160,
+      "BRAM_18K": 48
+     },
+     "disponibles": {
+      "LUT": 53200,
+      "FF": 106400,
+      "BRAM_18K": 280,
+      "DSP": 220
+     },
+     "fraccion": {
+      "LUT": 0.18494360902255638,
+      "FF": 0.10024436090225564,
+      "DSP": 0.7272727272727273,
+      "BRAM_18K": 0.17142857142857143
+     },
+     "detalle_ip": {
+      "LUT": 9839,
+      "FF": 10666,
+      "DSP": 160,
+      "BRAM_18K": 48,
+      "LUT_logica": 9827,
+      "LUTRAM": 12,
+      "SRL": 0,
+      "RAMB36": 0,
+      "RAMB18": 48,
+      "modulo": "ids_overlay_ids_axi_0_0"
+     },
+     "overlay_completo": {
+      "LUT": 12772,
+      "FF": 14965,
+      "DSP": 160,
+      "BRAM_18K": 52
+     },
+     "proyecto": "vivado/ids_overlay/vivado_D_robusta",
+     "estrategia_implementacion": "Performance_ExplorePostRoutePhysOpt",
+     "temporizacion": {
+      "reloj": "clk_fpga_0",
+      "periodo_ns": 10.0,
+      "frecuencia_mhz": 100.0,
+      "wns_ns": 0.18,
+      "tns_ns": 0.0,
+      "whs_ns": 0.013,
+      "ths_ns": 0.0,
+      "cumple": true,
+      "frecuencia_maxima_mhz": 101.83299389002036,
+      "estado": "implementado"
+     },
+     "bitstream": "vivado/ids_overlay/vivado_D_robusta/vivado_D_robusta.runs/impl_1/ids_overlay_wrapper.bit",
+     "sha256_bit": "2e8814f82167524a776de1a7004cadeb2e72f32d42a4914107af368efaf28f33",
+     "bit_placa": "embebido/ids_overlay/ids_D_robusta.bit",
+     "bit_placa_igual_al_implementado": true,
+     "vivado": "2022.2"
+    }
+   },
+   "tiempo_vivado": {
+    "media": 2.27,
+    "desv": null,
+    "repeticiones": null,
+    "unidad": "µs",
+    "texto": "2.23–2.27 µs por paquete a 100 MHz, reloj cumplido tras la implementación (WNS +0.180 ns, WHS +0.013 ns); en lotes de 1000, 1.91 µs por paquete",
+    "fuente": "notebooks/Etapa_5/registrar_overlay_vivado.py",
+    "fecha": "2026-12-09T01:18:54",
+    "detalle": {
+     "medicion": "ciclos de la cosimulación de Vitis HLS (celda tiempo_vitis) por el período del reloj del PL que cumple la implementación de Vivado",
+     "informe": "vivado/ids_overlay/vivado_D_robusta/vivado_D_robusta.runs/impl_1/ids_overlay_wrapper_timing_summary_postroute_physopted.rpt",
+     "ciclos": {
+      "un_paquete": [
+       227,
+       223
+      ],
+      "lote": 191036,
+      "filas_lote": 1000,
+      "por_paquete_en_lote": 191.036,
+      "sin_paquetes": 35
+     },
+     "periodo_ns": 10.0,
+     "tiempo_us": {
+      "un_paquete": {
+       "min": 2.23,
+       "max": 2.27
+      },
+      "por_paquete_en_lote": 1.91036
+     },
+     "frecuencia_maxima_mhz": 101.83299389002036,
+     "tiempo_a_frecuencia_maxima_us": {
+      "un_paquete_max": 2.2291399999999997,
+      "por_paquete_en_lote": 1.87597352
+     },
+     "nota": "el overlay corre a la frecuencia del reloj del PL, no a la máxima",
+     "proyecto": "vivado/ids_overlay/vivado_D_robusta",
+     "estrategia_implementacion": "Performance_ExplorePostRoutePhysOpt",
+     "temporizacion": {
+      "reloj": "clk_fpga_0",
+      "periodo_ns": 10.0,
+      "frecuencia_mhz": 100.0,
+      "wns_ns": 0.18,
+      "tns_ns": 0.0,
+      "whs_ns": 0.013,
+      "ths_ns": 0.0,
+      "cumple": true,
+      "frecuencia_maxima_mhz": 101.83299389002036,
+      "estado": "implementado"
+     },
+     "bitstream": "vivado/ids_overlay/vivado_D_robusta/vivado_D_robusta.runs/impl_1/ids_overlay_wrapper.bit",
+     "sha256_bit": "2e8814f82167524a776de1a7004cadeb2e72f32d42a4914107af368efaf28f33",
+     "bit_placa": "embebido/ids_overlay/ids_D_robusta.bit",
+     "bit_placa_igual_al_implementado": true,
+     "vivado": "2022.2"
+    }
+   },
+   "holdout_fpga": {
+    "media": 0.4885,
+    "desv": 0.02427275564633458,
+    "repeticiones": 10,
+    "unidad": "%",
+    "texto": null,
+    "fuente": "notebooks/Etapa_6/E6_01_prueba_holdout_fpga.ipynb",
+    "fecha": "2026-12-09T01:27:14",
+    "bloques": null,
+    "detalle": {
+     "modelo": "D_robusta",
+     "overlay": "ids_D_robusta.bit",
+     "sha256_bit": "2e8814f82167524a776de1a7004cadeb2e72f32d42a4914107af368efaf28f33",
+     "sha256_hwh": "29ccdbaed16b289a5a18a6031fc91528c37f158fcb6ac910d05129bb4f6ac5d7",
+     "pynq": "3.0.1",
+     "fclk0_mhz": 100.0,
+     "cpu_mhz": 650.0,
+     "host_placa": "192.168.2.99",
+     "particion": "data/particiones/holdout.feather",
+     "huella_muestras": "0e1f1ff9e1c98531",
+     "medicion": "veredicto (bit 16) de la palabra que devuelve el IP en la placa, modo lote",
+     "umbral_logit": 0.0,
+     "entrada": "ap_fixed<11,4,AP_RND_CONV,AP_SAT>",
+     "salida": "ap_fixed<16,10,AP_TRN,AP_SAT>",
+     "punto_fijo_e4_01_por_repeticion": [
+      0.51,
+      0.47,
+      0.515,
+      0.455,
+      0.52,
+      0.505,
+      0.45,
+      0.485,
+      0.475,
+      0.485
+     ],
+     "verificacion": {
+      "paquete_a_paquete_igual_a_lote": true,
+      "palabras_iguales": 10000,
+      "palabras_comparadas": 10000,
+      "saturados": 0,
+      "delta_filas_por_repeticion": [
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       1,
+       1
+      ],
+      "delta_filas_max": 1,
+      "delta_error_pp": 0.0014999999999999957,
+      "dentro_de_tolerancia": true,
+      "filas_esperadas_firmware_vs_qkeras": 1.7563933789967052,
+      "sha256_overlay_verificado": true,
+      "ok": true
+     },
+     "fpr_y_familias": "no medidas: hacen falta los 10 bloques, que cubren el holdout entero"
+    }
+   },
+   "tiempo_fpga": {
+    "media": 1.900516,
+    "desv": 0.0003468332932884675,
+    "repeticiones": 10,
+    "unidad": "µs",
+    "texto": "1.90 ± 0.00 µs por paquete (190–218 ciclos a 100 MHz, contados en el PL); en lotes de 20,000, 1.91 µs por paquete; con el DMA lanzado y esperado desde el ARM, 699 µs por paquete",
+    "fuente": "notebooks/Etapa_6/E6_01_prueba_holdout_fpga.ipynb",
+    "fecha": "2026-12-09T01:27:14",
+    "detalle": {
+     "modelo": "D_robusta",
+     "overlay": "ids_D_robusta.bit",
+     "sha256_bit": "2e8814f82167524a776de1a7004cadeb2e72f32d42a4914107af368efaf28f33",
+     "sha256_hwh": "29ccdbaed16b289a5a18a6031fc91528c37f158fcb6ac910d05129bb4f6ac5d7",
+     "pynq": "3.0.1",
+     "fclk0_mhz": 100.0,
+     "cpu_mhz": 650.0,
+     "host_placa": "192.168.2.99",
+     "medicion": "contador de ciclos en el PL (vivado/ids_overlay/rtl/contador_latencia.v, leído por axi_gpio_0): ciclos de FCLK0 desde que el IP acepta la primera palabra de la transferencia hasta que el canal S2MM del DMA acepta su último resultado, divididos por la frecuencia de FCLK0. Un paquete por petición (modo paquete a paquete); media ± desviación de las medias de las 10 repeticiones (1,000 paquetes cada una)",
+     "por_repeticion_us": [
+      1.90054,
+      1.90028,
+      1.90082,
+      1.90027,
+      1.90054,
+      1.90027,
+      1.90027,
+      1.90054,
+      1.9013499999999999,
+      1.90028
+     ],
+     "contador_pl": {
+      "fclk0_mhz": 100.0,
+      "medicion": "ciclos de FCLK0 desde que el IP acepta la primera palabra de la transferencia hasta que el canal S2MM del DMA acepta su último resultado (vivado/ids_overlay/rtl/contador_latencia.v, leído por axi_gpio_0)",
+      "un_paquete": {
+       "ciclos_media": 190.0516,
+       "ciclos_mediana": 190.0,
+       "ciclos_min": 190,
+       "ciclos_max": 218,
+       "us_por_repeticion": [
+        1.90054,
+        1.90028,
+        1.90082,
+        1.90027,
+        1.90054,
+        1.90027,
+        1.90027,
+        1.90054,
+        1.9013499999999999,
+        1.90028
+       ]
+      },
+      "lote": {
+       "filas": 20000,
+       "ciclos_por_paquete_por_repeticion": [
+        190.99995,
+        190.99995,
+        190.99995,
+        190.99995,
+        190.99995,
+        190.99995,
+        190.99995,
+        190.99995,
+        190.99995,
+        190.99995
+       ],
+       "us_por_paquete_por_repeticion": [
+        1.9099994999999999,
+        1.9099994999999999,
+        1.9099994999999999,
+        1.9099994999999999,
+        1.9099994999999999,
+        1.9099994999999999,
+        1.9099994999999999,
+        1.9099994999999999,
+        1.9099994999999999,
+        1.9099994999999999
+       ],
+       "ciclos_primer_resultado": [
+        190,
+        190,
+        190,
+        190,
+        190,
+        190,
+        190,
+        190,
+        190,
+        190
+       ]
+      },
+      "cosimulacion_vitis_hls": {
+       "medicion": "ciclos entre ap_start y ap_done",
+       "un_paquete": [
+        227,
+        223
+       ],
+       "por_paquete_en_lote": 191.036,
+       "filas_lote": 1000
+      },
+      "transferencias_medidas": 10010
+     },
+     "lote_us": {
+      "media": 1.9099995,
+      "desv": 2.340555645717801e-16,
+      "por_repeticion": [
+       1.9099994999999999,
+       1.9099994999999999,
+       1.9099994999999999,
+       1.9099994999999999,
+       1.9099994999999999,
+       1.9099994999999999,
+       1.9099994999999999,
+       1.9099994999999999,
+       1.9099994999999999,
+       1.9099994999999999
+      ],
+      "filas_por_lote": 20000
+     },
+     "dma_desde_el_arm_us": {
+      "medicion": "canales MM2S + S2MM del AXI DMA (etapas ps_a_pl y pl_a_ps de ids_driver.ETAPAS_DMA), medidos con time.perf_counter_ns en el ARM: el IP más lanzar y esperar cada canal desde Python; sin las copias a y desde los búferes contiguos ni los registros AXI-Lite",
+      "un_paquete": {
+       "media": 698.9722317999999,
+       "desv": 14.451409485851816,
+       "por_repeticion": [
+        715.751417,
+        725.062878,
+        695.137999,
+        689.4657629999999,
+        684.5939629999999,
+        685.236969,
+        702.3522969999999,
+        684.609153,
+        694.9989619999999,
+        712.512917
+       ],
+       "mediana": 681.32,
+       "p95": 758.52335
+      },
+      "lote_por_paquete": {
+       "media": 1.9467837199999998,
+       "desv": 0.0012563718319474864
+      }
+     },
+     "lote_por_paquete_us": {
+      "red_ida": {
+       "media": 12.867791614999998,
+       "desv": 0.30754366917959947
+      },
+      "preprocesamiento": {
+       "media": 19.55185377,
+       "desv": 0.45552292588393867
+      },
+      "ps_a_pl": {
+       "media": 2.544728835,
+       "desv": 0.00929675579750054
+      },
+      "pl_a_ps": {
+       "media": 0.03281100499999999,
+       "desv": 0.00026592779977739227
+      },
+      "respuesta": {
+       "media": 0.048252485,
+       "desv": 0.0019254237217716807
+      },
+      "red_vuelta": {
+       "media": 0.39908029,
+       "desv": 0.007241832963363889
+      },
+      "seleccion": {
+       "media": 1.369685905,
+       "desv": 0.029646972827952596
+      },
+      "total": {
+       "media": 35.444518,
+       "desv": 0.5139416697620246
+      },
+      "red_ida_y_vuelta": {
+       "media": 13.266871905000002,
+       "desv": 0.30822561915162133
+      },
+      "placa": {
+       "media": 22.177646095,
+       "desv": 0.4576675597491168
+      },
+      "dma_carga": {
+       "media": 0.5965895299999999,
+       "desv": 0.00959317337601762
+      },
+      "dma_control": {
+       "media": 0.015874285,
+       "desv": 0.0001825718413392388
+      },
+      "dma_ps_a_pl": {
+       "media": 1.9322650200000002,
+       "desv": 0.0011994347023123455
+      },
+      "dma_pl_a_ps": {
+       "media": 0.0145187,
+       "desv": 0.00023052874489360792
+      },
+      "dma_descarga": {
+       "media": 0.018292305,
+       "desv": 9.920183536048574e-05
+      },
+      "ip_pl": {
+       "media": 1.9099995,
+       "desv": 2.340555645717801e-16
+      }
+     },
+     "paquete_us": {
+      "red_ida": {
+       "media": 519.3121266750001,
+       "desv": 10.123239468769187,
+       "mediana": 511.09975,
+       "p95": 609.6557124999999
+      },
+      "preprocesamiento": {
+       "media": 1324.5759165000002,
+       "desv": 28.58274023415253,
+       "mediana": 1290.7415,
+       "p95": 1417.9100999999998
+      },
+      "ps_a_pl": {
+       "media": 865.415474,
+       "desv": 18.065490291405958,
+       "mediana": 843.846,
+       "p95": 927.2196999999999
+      },
+      "pl_a_ps": {
+       "media": 283.2000799,
+       "desv": 5.50304797184547,
+       "mediana": 276.0215,
+       "p95": 301.70604999999983
+      },
+      "respuesta": {
+       "media": 370.1128962,
+       "desv": 8.189730201425633,
+       "mediana": 360.4275,
+       "p95": 413.44524999999993
+      },
+      "red_vuelta": {
+       "media": 771.250296725,
+       "desv": 42.51017398003307,
+       "mediana": 756.0632499999999,
+       "p95": 1033.085075
+      },
+      "seleccion": {
+       "media": 160.76160850000002,
+       "desv": 3.585236653695979,
+       "mediana": 157.243,
+       "p95": 168.4316
+      },
+      "total": {
+       "media": 4133.866789999999,
+       "desv": 73.25663638356816,
+       "mediana": 4102.9,
+       "p95": 4480.21
+      },
+      "red_ida_y_vuelta": {
+       "media": 1290.5624234,
+       "desv": 47.87669171192854,
+       "mediana": 1276.0104999999999,
+       "p95": 1588.30145
+      },
+      "placa": {
+       "media": 2843.3043666,
+       "desv": 60.117500557361105,
+       "mediana": 2817.0525,
+       "p95": 2977.6172
+      },
+      "dma_carga": {
+       "media": 173.8044028,
+       "desv": 3.910418962213804,
+       "mediana": 169.778,
+       "p95": 181.43429999999998
+      },
+      "dma_control": {
+       "media": 248.44547210000002,
+       "desv": 4.628715254829704,
+       "mediana": 243.071,
+       "p95": 258.17359999999996
+      },
+      "dma_ps_a_pl": {
+       "media": 443.16559910000007,
+       "desv": 9.699718650545693,
+       "mediana": 432.24,
+       "p95": 494.9506999999999
+      },
+      "dma_pl_a_ps": {
+       "media": 255.8066327,
+       "desv": 4.807744483067363,
+       "mediana": 249.64600000000002,
+       "p95": 269.8415499999999
+      },
+      "dma_descarga": {
+       "media": 27.393447199999997,
+       "desv": 0.7206750632478482,
+       "mediana": 26.733,
+       "p95": 29.304049999999997
+      },
+      "ip_pl": {
+       "media": 1.900516,
+       "desv": 0.0003468332932884675,
+       "mediana": 1.9,
+       "p95": 1.9
+      }
+     },
+     "filas_paquete_a_paquete": 10000,
+     "sincronizacion": {
+      "sincronizaciones": 212,
+      "rtt_min_us": 451.6,
+      "rtt_mediano_us": 865.0,
+      "incertidumbre_max_us": 495.5,
+      "deriva_ppm": 8.473902092387766,
+      "red_ida_negativa": 0,
+      "red_vuelta_negativa": 0
+     }
+    }
+   },
+   "recursos_fpga": {
+    "media": null,
+    "desv": null,
+    "repeticiones": null,
+    "unidad": "recursos",
+    "texto": "LUT 12772 (24.0 %), FF 14965 (14.1 %), DSP 160 (72.7 %), BRAM_18K 52 (18.6 %)",
+    "fuente": "notebooks/Etapa_6/E6_01_prueba_holdout_fpga.ipynb",
+    "fecha": "2026-12-09T01:27:14",
+    "detalle": {
+     "modelo": "D_robusta",
+     "overlay": "ids_D_robusta.bit",
+     "sha256_bit": "2e8814f82167524a776de1a7004cadeb2e72f32d42a4914107af368efaf28f33",
+     "sha256_hwh": "29ccdbaed16b289a5a18a6031fc91528c37f158fcb6ac910d05129bb4f6ac5d7",
+     "pynq": "3.0.1",
+     "fclk0_mhz": 100.0,
+     "cpu_mhz": 650.0,
+     "host_placa": "192.168.2.99",
+     "medicion": "Vivado: report_utilization -hierarchical del overlay implementado (fila ids_overlay_wrapper), el mismo bitstream que cargó la placa (sha256); incluye el contador de ciclos y su AXI GPIO (por_bloque)",
+     "informe": "vivado/ids_overlay/utilizacion_jerarquica_D_robusta.rpt",
+     "estado_del_diseno": "Physopt postRoute",
+     "recursos": {
+      "LUT": 12772,
+      "FF": 14965,
+      "DSP": 160,
+      "BRAM_18K": 52
+     },
+     "disponibles": {
+      "LUT": 53200,
+      "FF": 106400,
+      "BRAM_18K": 280,
+      "DSP": 220
+     },
+     "fraccion": {
+      "LUT": 0.2400751879699248,
+      "FF": 0.1406484962406015,
+      "DSP": 0.7272727272727273,
+      "BRAM_18K": 0.18571428571428572
+     },
+     "por_bloque": {
+      "ids_overlay_wrapper": {
+       "LUT": 12772,
+       "FF": 14965,
+       "DSP": 160,
+       "BRAM_18K": 52
+      },
+      "ids_overlay_i": {
+       "LUT": 12772,
+       "FF": 14965,
+       "DSP": 160,
+       "BRAM_18K": 52
+      },
+      "axi_dma_0": {
+       "LUT": 1283,
+       "FF": 1868,
+       "DSP": 0,
+       "BRAM_18K": 4
+      },
+      "axi_gpio_0": {
+       "LUT": 126,
+       "FF": 542,
+       "DSP": 0,
+       "BRAM_18K": 0
+      },
+      "axi_mem_intercon": {
+       "LUT": 955,
+       "FF": 1102,
+       "DSP": 0,
+       "BRAM_18K": 0
+      },
+      "contador_latencia_0": {
+       "LUT": 21,
+       "FF": 98,
+       "DSP": 0,
+       "BRAM_18K": 0
+      },
+      "ids_axi_0": {
+       "LUT": 9839,
+       "FF": 10666,
+       "DSP": 160,
+       "BRAM_18K": 48
+      },
+      "processing_system7_0": {
+       "LUT": 0,
+       "FF": 0,
+       "DSP": 0,
+       "BRAM_18K": 0
+      },
+      "ps7_0_axi_periph": {
+       "LUT": 532,
+       "FF": 656,
+       "DSP": 0,
+       "BRAM_18K": 0
+      },
+      "rst_ps7_0_100M": {
+       "LUT": 17,
+       "FF": 33,
+       "DSP": 0,
+       "BRAM_18K": 0
+      }
+     },
+     "temporizacion": {
+      "reloj": "clk_fpga_0",
+      "periodo_ns": 10.0,
+      "frecuencia_mhz": 100.0,
+      "wns_ns": 0.18,
+      "tns_ns": 0.0,
+      "whs_ns": 0.013,
+      "ths_ns": 0.0,
+      "cumple": true,
+      "frecuencia_maxima_mhz": 101.83299389002036,
+      "estado": "implementado"
+     }
+    }
+   }
+  }
+ }
+}
